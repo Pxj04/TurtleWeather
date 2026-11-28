@@ -25,9 +25,10 @@ docker compose up -d --build
 # 3. Zainstaluj zależności PHP i AssetMapper
 docker compose exec app composer install
 
-# 4. Uruchom migracje i zaimportuj miasta + stacje
+# 4. Uruchom migracje i zaimportuj miasta + stacje (+ prognozy, jeśli masz OWM_API_KEY)
 docker compose exec app php bin/console doctrine:migrations:migrate
 docker compose exec app php bin/console app:import-locations
+docker compose exec app php bin/console app:import-forecasts
 ```
 
 Aplikacja działa pod adresem: **http://localhost:8095**
@@ -44,6 +45,7 @@ Można używać `make` (albo bezpośrednio `docker compose ...`):
 | Shell w kontenerze PHP | `make shell` | `docker compose exec app sh` |
 | Migracje bazy | `make migrate` | `docker compose exec app php bin/console doctrine:migrations:migrate` |
 | Import miast i stacji | `make import` | `docker compose exec app php bin/console app:import-locations` |
+| Import prognoz (OWM) | `make forecasts` | `docker compose exec app php bin/console app:import-forecasts` |
 | Dowolna komenda Symfony | `make console ARGS="about"` | `docker compose exec app php bin/console about` |
 
 **Uwagi środowiskowe:**

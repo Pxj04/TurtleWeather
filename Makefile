@@ -1,4 +1,4 @@
-.PHONY: up down build logs shell console migrate import composer
+.PHONY: up down build logs shell console migrate import forecasts composer
 
 up:
 	docker compose up -d
@@ -23,6 +23,9 @@ migrate:
 
 import:
 	docker compose exec app php bin/console app:import-locations
+
+forecasts:
+	docker compose exec app php bin/console app:import-forecasts
 
 composer:
 	docker compose exec app composer $(ARGS)
