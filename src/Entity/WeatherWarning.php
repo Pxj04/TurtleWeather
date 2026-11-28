@@ -132,7 +132,7 @@ class WeatherWarning
 
     public function setStartsAt(\DateTimeImmutable $startsAt): static
     {
-        $this->startsAt = $startsAt;
+        $this->startsAt = $startsAt->setTimezone(new \DateTimeZone('UTC'));
 
         return $this;
     }
@@ -144,7 +144,7 @@ class WeatherWarning
 
     public function setEndsAt(\DateTimeImmutable $endsAt): static
     {
-        $this->endsAt = $endsAt;
+        $this->endsAt = $endsAt->setTimezone(new \DateTimeZone('UTC'));
 
         return $this;
     }
@@ -209,7 +209,8 @@ class WeatherWarning
 
     public function isActiveAt(?\DateTimeImmutable $at = null): bool
     {
-        $at ??= new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        $utc = new \DateTimeZone('UTC');
+        $at = ($at ?? new \DateTimeImmutable('now', $utc))->setTimezone($utc);
 
         return $this->startsAt <= $at && $at <= $this->endsAt;
     }

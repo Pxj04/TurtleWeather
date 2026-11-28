@@ -10,7 +10,6 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: CityRepository::class)]
 #[ORM\Table(name: 'city')]
-#[ORM\Index(name: 'idx_city_search_name', columns: ['search_name'])]
 #[ORM\Index(name: 'idx_city_country', columns: ['country'])]
 class City
 {
@@ -95,6 +94,7 @@ class City
     public function setNamePl(string $namePl): static
     {
         $this->namePl = $namePl;
+        $this->refreshSearchName();
 
         return $this;
     }
@@ -107,6 +107,7 @@ class City
     public function setNameEn(string $nameEn): static
     {
         $this->nameEn = $nameEn;
+        $this->refreshSearchName();
 
         return $this;
     }
@@ -123,9 +124,29 @@ class City
 
     public function setSearchName(string $searchName): static
     {
-        $this->searchName = $searchName;
+        $this->searchName = self::normalizeSearchText($searchName);
 
         return $this;
+    }
+
+    public function refreshSearchName(): static
+    {
+        $parts = array_unique(array_filter([$this->namePl, $this->nameEn], static fn (string $v): bool => $v !== ''));
+        $this->searchName = self::normalizeSearchText(implode(' ', $parts));
+
+        return $this;
+    }
+
+    public static function normalizeSearchText(string $text): string
+    {
+        $trimmed = trim($text);
+        if ($trimmed === '') {
+            return '';
+        }
+
+        $ascii = transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $trimmed);
+
+        return $ascii === false ? mb_strtolower($trimmed) : $ascii;
     }
 
     public function getLatitude(): float

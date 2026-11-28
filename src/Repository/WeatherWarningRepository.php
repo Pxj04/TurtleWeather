@@ -22,11 +22,14 @@ class WeatherWarningRepository extends ServiceEntityRepository
     /** @return list<WeatherWarning> */
     public function findActiveForCity(Country $country, string $region, ?\DateTimeImmutable $now = null): array
     {
-        $now ??= new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        $utc = new \DateTimeZone('UTC');
+        $now = ($now ?? new \DateTimeImmutable('now', $utc))->setTimezone($utc);
 
-        return $this->createQueryBuilder('w')
+        $qb = $this->createQueryBuilder('w');
+
+        return $qb
             ->andWhere('w.country = :country')
-            ->andWhere('w.region IS NULL OR w.region = :region')
+            ->andWhere($qb->expr()->orX('w.region IS NULL', 'w.region = :region'))
             ->andWhere('w.startsAt <= :now')
             ->andWhere('w.endsAt >= :now')
             ->setParameter('country', $country)
