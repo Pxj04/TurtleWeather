@@ -17,6 +17,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 #[AsCommand(
@@ -29,7 +30,7 @@ final class ImportLocationsCommand extends Command
     private const GEONAMES_ADMIN1_URL = 'https://download.geonames.org/export/dump/admin1CodesASCII.txt';
 
     /**
-     * Polskie i angielskie nazwy dla miast, gdzie GeoNames ma inną nazwę główną (np. Warsaw / Ateny).
+     * Polskie i angielskie nazwy dla miast, gdzie GeoNames ma inną nazwę główną (np. Warsaw / Athens).
      * Klucz = geonamesId, wartość = [namePl, nameEn].
      *
      * @var array<int, array{0: string, 1: string}>
@@ -55,15 +56,14 @@ final class ImportLocationsCommand extends Command
         251833 => ['Wolos', 'Volos'],
         261779 => ['Janina', 'Ioannina'],
         260114 => ['Chania', 'Chania'],
-        254698 => ['Rodos', 'Rhodes'],
+        400666 => ['Rodos', 'Rhodes'],
         2463679 => ['Korfu', 'Corfu'],
         259289 => ['Korynt', 'Corinth'],
-        256977 => ['Mitylena', 'Mytilene'],
+        256866 => ['Mitylena', 'Mytilene'],
         259973 => ['Chios', 'Chios'],
-        259287 => ['Kos', 'Kos'],
-        265022 => ['Aleksandropolis', 'Alexandroupoli'],
-        258620 => ['Kawala', 'Kavala'],
-        261608 => ['Kalamata', 'Kalamata'],
+        736928 => ['Aleksandropolis', 'Alexandroupoli'],
+        735861 => ['Kawala', 'Kavala'],
+        261604 => ['Kalamata', 'Kalamata'],
     ];
 
     public function __construct(
@@ -82,7 +82,8 @@ final class ImportLocationsCommand extends Command
         $this
             ->addOption('stations-only', null, InputOption::VALUE_NONE, 'Importuj tylko stacje z data/stations.json')
             ->addOption('cities-only', null, InputOption::VALUE_NONE, 'Importuj tylko miasta z GeoNames')
-            ->addOption('min-population', null, InputOption::VALUE_REQUIRED, 'Minimalna liczba mieszkańców miasta', '20000');
+            ->addOption('refresh', null, InputOption::VALUE_NONE, 'Nadpisz istniejące rekordy danymi ze źródła (domyślnie pomija istniejące, aby zachować edycje admina)')
+            ->addOption('min-population', null, InputOption::VALUE_REQUIRED, 'Minimalna liczba mieszkańców miasta (z pliku cities15000)', '20000');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -90,6 +91,8 @@ final class ImportLocationsCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $stationsOnly = (bool) $input->getOption('stations-only');
         $citiesOnly = (bool) $input->getOption('cities-only');
+        $refresh = (bool) $input->getOption('refresh');
+
         $rawMinPop = (string) $input->getOption('min-population');
         if (!ctype_digit($rawMinPop)) {
             $io->error('Opcja --min-population musi być nieujemną liczbą całkowitą.');
@@ -105,21 +108,36 @@ final class ImportLocationsCommand extends Command
         }
 
         if (!$citiesOnly) {
-            [$created, $updated] = $this->importStations();
-            $io->success(sprintf('Stacje: %d dodanych, %d zaktualizowanych.', $created, $updated));
+            [$created, $updated, $skipped] = $this->importStations($refresh);
+            $io->success(sprintf('Stacje: %d dodanych, %d zaktualizowanych, %d pominiętych.', $created, $updated, $skipped));
         }
 
         if (!$stationsOnly) {
             $io->text('Pobieram dane z GeoNames (cities15000.zip + regiony)...');
-            [$created, $updated] = $this->importCities($minPopulation);
-            $io->success(sprintf('Miejscowości (>= %d mieszk.): %d dodanych, %d zaktualizowanych.', $minPopulation, $created, $updated));
+            try {
+                [$created, $updated, $skipped] = $this->importCities($minPopulation, $refresh);
+            } catch (HttpClientExceptionInterface $e) {
+                $io->error(sprintf(
+                    'Nie udało się pobrać danych z GeoNames: %s (ponów komendę z opcją --cities-only).',
+                    $e->getMessage(),
+                ));
+
+                return Command::FAILURE;
+            }
+            $io->success(sprintf(
+                'Miejscowości (>= %d mieszk.): %d dodanych, %d zaktualizowanych, %d pominiętych.',
+                $minPopulation,
+                $created,
+                $updated,
+                $skipped,
+            ));
         }
 
         return Command::SUCCESS;
     }
 
-    /** @return array{0: int, 1: int} */
-    private function importStations(): array
+    /** @return array{0: int, 1: int, 2: int} */
+    private function importStations(bool $refresh): array
     {
         $path = $this->projectDir.'/data/stations.json';
         $raw = file_get_contents($path);
@@ -130,6 +148,14 @@ final class ImportLocationsCommand extends Command
         /** @var list<array{code: string, country: string, region: string, name: string, latitude: float, longitude: float}> $rows */
         $rows = json_decode($raw, true, 512, \JSON_THROW_ON_ERROR);
 
+        $seenCodes = [];
+        foreach ($rows as $row) {
+            if (isset($seenCodes[$row['code']])) {
+                throw new \RuntimeException(sprintf('Zduplikowany kod stacji w data/stations.json: %s.', $row['code']));
+            }
+            $seenCodes[$row['code']] = true;
+        }
+
         $existingByCode = [];
         foreach ($this->stationRepository->findAll() as $station) {
             $existingByCode[$station->getCode()] = $station;
@@ -137,12 +163,19 @@ final class ImportLocationsCommand extends Command
 
         $created = 0;
         $updated = 0;
+        $skipped = 0;
 
         foreach ($rows as $row) {
             $station = $existingByCode[$row['code']] ?? null;
+            if ($station !== null && !$refresh) {
+                ++$skipped;
+                continue;
+            }
+
             if ($station === null) {
                 $station = (new Station())->setCode($row['code']);
                 $this->em->persist($station);
+                $existingByCode[$row['code']] = $station;
                 ++$created;
             } else {
                 ++$updated;
@@ -158,11 +191,11 @@ final class ImportLocationsCommand extends Command
 
         $this->em->flush();
 
-        return [$created, $updated];
+        return [$created, $updated, $skipped];
     }
 
-    /** @return array{0: int, 1: int} */
-    private function importCities(int $minPopulation): array
+    /** @return array{0: int, 1: int, 2: int} */
+    private function importCities(int $minPopulation, bool $refresh): array
     {
         $admin1 = $this->fetchAdmin1Regions();
         $tsv = $this->fetchGeoNamesCitiesTsv();
@@ -176,6 +209,7 @@ final class ImportLocationsCommand extends Command
 
         $created = 0;
         $updated = 0;
+        $skipped = 0;
 
         foreach (explode("\n", $tsv) as $line) {
             if ($line === '') {
@@ -203,17 +237,23 @@ final class ImportLocationsCommand extends Command
             }
 
             $geonamesId = (int) $cols[0];
+            $city = $existingByGeoId[$geonamesId] ?? null;
+            if ($city !== null && !$refresh) {
+                ++$skipped;
+                continue;
+            }
+
             $regionKey = $country->value.'.'.$cols[10];
             $region = $admin1[$regionKey] ?? '';
 
-            if (isset(self::NAME_OVERRIDES[$geonamesId])) {
+            $hasOverride = isset(self::NAME_OVERRIDES[$geonamesId]);
+            if ($hasOverride) {
                 [$namePl, $nameEn] = self::NAME_OVERRIDES[$geonamesId];
             } else {
                 $namePl = $cols[1];
                 $nameEn = $cols[2] !== '' ? $cols[2] : $cols[1];
             }
 
-            $city = $existingByGeoId[$geonamesId] ?? null;
             if ($city === null) {
                 $city = (new City())->setGeonamesId($geonamesId);
                 $this->em->persist($city);
@@ -231,11 +271,19 @@ final class ImportLocationsCommand extends Command
                 ->setLatitude((float) $cols[4])
                 ->setLongitude((float) $cols[5])
                 ->setPopulation($population);
+
+            if ($hasOverride) {
+                $terms = array_unique(array_filter(array_map(
+                    City::normalizeSearchText(...),
+                    [$namePl, $nameEn, $cols[1], $cols[2]],
+                )));
+                $city->setSearchName(implode(' ', $terms));
+            }
         }
 
         $this->em->flush();
 
-        return [$created, $updated];
+        return [$created, $updated, $skipped];
     }
 
     /** @return array<string, string> */
@@ -271,7 +319,8 @@ final class ImportLocationsCommand extends Command
         }
 
         try {
-            if (file_put_contents($tmpFile, $zipContent) === false) {
+            $written = file_put_contents($tmpFile, $zipContent);
+            if ($written === false || $written !== \strlen($zipContent)) {
                 throw new \RuntimeException('Nie udało się zapisać pobranego archiwum GeoNames.');
             }
             $zip = new \ZipArchive();
@@ -288,7 +337,9 @@ final class ImportLocationsCommand extends Command
 
             return $tsv;
         } finally {
-            @unlink($tmpFile);
+            if (is_file($tmpFile)) {
+                unlink($tmpFile);
+            }
         }
     }
 }
