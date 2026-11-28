@@ -13,6 +13,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'forecast')]
 #[ORM\UniqueConstraint(name: 'uniq_forecast_station_time', columns: ['station_id', 'forecast_at'])]
 #[ORM\Index(name: 'idx_forecast_at', columns: ['forecast_at'])]
+#[ORM\HasLifecycleCallbacks]
 class Forecast
 {
     #[ORM\Id]
@@ -59,8 +60,15 @@ class Forecast
 
     public function __construct(Station $station, \DateTimeImmutable $forecastAt)
     {
+        $utc = new \DateTimeZone('UTC');
         $this->station = $station;
-        $this->forecastAt = $forecastAt;
+        $this->forecastAt = $forecastAt->setTimezone($utc);
+        $this->updatedAt = new \DateTimeImmutable('now', $utc);
+    }
+
+    #[ORM\PreUpdate]
+    public function touchUpdatedAt(): void
+    {
         $this->updatedAt = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
     }
 
@@ -88,7 +96,7 @@ class Forecast
 
     public function setForecastAt(\DateTimeImmutable $forecastAt): static
     {
-        $this->forecastAt = $forecastAt;
+        $this->forecastAt = $forecastAt->setTimezone(new \DateTimeZone('UTC'));
 
         return $this;
     }
@@ -208,7 +216,7 @@ class Forecast
 
     public function setUpdatedAt(\DateTimeImmutable $updatedAt): static
     {
-        $this->updatedAt = $updatedAt;
+        $this->updatedAt = $updatedAt->setTimezone(new \DateTimeZone('UTC'));
 
         return $this;
     }

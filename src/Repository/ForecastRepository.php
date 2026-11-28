@@ -19,20 +19,26 @@ class ForecastRepository extends ServiceEntityRepository
         parent::__construct($registry, Forecast::class);
     }
 
-    /** @return list<Forecast> */
+    /**
+     * @param list<Station> $stations
+     *
+     * @return list<Forecast>
+     */
     public function findUpcomingForStations(array $stations, \DateTimeImmutable $from, \DateTimeImmutable $to): array
     {
         if ($stations === []) {
             return [];
         }
 
+        $utc = new \DateTimeZone('UTC');
+
         return $this->createQueryBuilder('f')
             ->andWhere('f.station IN (:stations)')
             ->andWhere('f.forecastAt >= :from')
             ->andWhere('f.forecastAt <= :to')
             ->setParameter('stations', $stations)
-            ->setParameter('from', $from)
-            ->setParameter('to', $to)
+            ->setParameter('from', $from->setTimezone($utc))
+            ->setParameter('to', $to->setTimezone($utc))
             ->orderBy('f.forecastAt', 'ASC')
             ->getQuery()
             ->getResult();
@@ -42,7 +48,7 @@ class ForecastRepository extends ServiceEntityRepository
     {
         return $this->findOneBy([
             'station' => $station,
-            'forecastAt' => $forecastAt,
+            'forecastAt' => $forecastAt->setTimezone(new \DateTimeZone('UTC')),
         ]);
     }
 }

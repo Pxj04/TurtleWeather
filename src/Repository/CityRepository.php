@@ -21,16 +21,16 @@ class CityRepository extends ServiceEntityRepository
     /** @return list<City> */
     public function search(string $query, int $limit = 10): array
     {
-        $normalized = mb_strtolower(trim($query));
+        $normalized = City::normalizeSearchText($query);
         if ($normalized === '') {
             return [];
         }
 
-        $ascii = transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $normalized) ?: $normalized;
+        $escaped = addcslashes($normalized, '%_\\');
 
         return $this->createQueryBuilder('c')
             ->andWhere('c.searchName LIKE :q')
-            ->setParameter('q', '%'.$ascii.'%')
+            ->setParameter('q', '%'.$escaped.'%')
             ->orderBy('c.population', 'DESC')
             ->setMaxResults($limit)
             ->getQuery()
