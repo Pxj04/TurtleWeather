@@ -1,0 +1,49 @@
+{% extends 'auth/_layout.html.twig' %}
+
+{% block title %}{{ 'auth.login'|trans }}{% endblock %}
+
+{% block card %}
+    <div class="auth__mascot">
+        {% include 'components/turtle/_mascot.html.twig' with {condition: 'clouds', temp: 12, size: 120} only %}
+    </div>
+    <h1 class="auth__title">{{ 'auth.login_title'|trans }}</h1>
+    <p class="auth__lead">{{ 'auth.login_lead'|trans }}</p>
+
+    <nav class="auth__tabs" aria-label="{{ 'auth.tabs'|trans }}">
+        <a class="auth__tab" href="{{ path('app_login') }}" aria-current="page">{{ 'auth.login'|trans }}</a>
+        <a class="auth__tab" href="{{ path('app_register') }}">{{ 'auth.register'|trans }}</a>
+    </nav>
+
+    {% if error %}
+        {# WF-25: ten sam komunikat dla złego e-maila i hasła; blokada po wielu próbach (WNF-09) ma własny tekst #}
+        <div class="alert alert--error" role="alert">
+            {% if error.messageKey starts with 'Too many failed login attempts' %}
+                {{ 'auth.error.throttled'|trans }}
+            {% elseif error.messageKey == 'auth.error.blocked' %}
+                {{ 'auth.error.blocked'|trans }}
+            {% else %}
+                {{ 'auth.error.invalid'|trans }}
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <form method="post" action="{{ path('app_login') }}" class="auth__form" novalidate>
+        <div class="field">
+            <label class="field__label" for="email">{{ 'auth.field.email'|trans }}</label>
+            <input class="field__input" type="email" id="email" name="email" value="{{ last_email }}"
+                   placeholder="{{ 'auth.placeholder.email'|trans }}" autocomplete="email" required autofocus>
+        </div>
+        <div class="field">
+            <label class="field__label" for="password">{{ 'auth.field.password'|trans }}</label>
+            <input class="field__input" type="password" id="password" name="password" autocomplete="current-password" required>
+        </div>
+        <label class="auth__remember">
+            <input type="checkbox" class="switch" name="_remember_me"> {{ 'auth.remember'|trans }}
+        </label>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <button type="submit" class="auth__submit">{{ 'auth.login'|trans }}</button>
+    </form>
+
+    <p class="auth__alt">{{ 'auth.no_account'|trans }} <a href="{{ path('app_register') }}">{{ 'auth.register_link'|trans }}</a></p>
+    <a class="auth__back" href="{{ path('app_home') }}">← {{ 'auth.back_to_map'|trans }}</a>
+{% endblock %}

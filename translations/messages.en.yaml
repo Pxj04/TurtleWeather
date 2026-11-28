@@ -1,5 +1,198 @@
 app:
     title: TurtleWeather
     subtitle: Turtle-themed weather forecast app
-    db_ok: OK
-    db_error: No connection
+
+a11y:
+    skip_to_content: Skip to content
+
+nav:
+    account: Account
+
+search:
+    label: Search for a town
+    placeholder: Search for a town…
+    not_found: No such town.
+
+lang:
+    label: Language
+
+turtle:
+    alt: TurtleWeather turtle
+
+country:
+    PL: Poland
+    CZ: Czechia
+    GR: Greece
+
+weekday:
+    1: Mon
+    2: Tue
+    3: Wed
+    4: Thu
+    5: Fri
+    6: Sat
+    7: Sun
+
+weather:
+    wind: Wind
+    precipitation: Precipitation
+    humidity: Humidity
+    pressure: Pressure
+    condition:
+        clear: Clear sky
+        clouds: Cloudy
+        rain: Rain
+        snow: Snow
+        storm: Thunderstorm
+        fog: Fog
+        wind: Strong wind
+
+source:
+    api: OpenWeatherMap
+    generated: generator (random data)
+    manual: administrator
+
+map:
+    title: Weather map
+    countries: Choose a country
+    layers: Layers
+    layer:
+        temp: Temperature
+        rain: Precipitation
+        wind: Wind
+    show_stations: Show stations
+    show_areas: Station areas
+    areas_hint: Each area takes the colour of its nearest measuring station
+    warnings: Warnings
+    no_warnings: No active warnings
+    hint: Click anywhere on the map to see the weather at that point.
+    time: Forecast time
+    play: Play
+    pause: Pause
+    point_title: Weather at this point
+    outside: Outside the service area
+    outside_text: We only have forecasts for Poland, Czechia and Greece.
+    from_stations: Calculated from
+    load_error: Could not load map data. Please refresh the page.
+    disclaimer: Forecasts are for guidance only — in case of danger follow official IMGW warnings
+    legend: Legend
+    legend_station: measuring station
+    legend_generated: generated data
+    legend_value:
+        temp: temperature in °C
+        rain: precipitation in mm / 3 h
+        wind: wind in km/h
+    prev: Previous hour
+    next: Next hour
+    layer_desc:
+        temp: Air temperature at 2 m.
+        rain: Total precipitation (rain + snow) over 3 hours.
+        wind: Average wind speed.
+
+city:
+    panel_label: Weather in town
+    close: Close
+    loading: The turtle is calculating the forecast…
+    no_forecast: No current forecast
+    no_stations: There is no active measuring station within 150 km.
+    feels_like: Feels like
+    now: Now
+    today: Today
+    mode_3h: Every 3 h
+    mode_daily: Daily
+    origin_title: Weather from measuring stations
+    rain_24h: Precipitation (24 h)
+    source: Data source
+
+warning:
+    level: Level %level% warning
+    until: until
+
+footer:
+    disclaimer: Forecasts are for guidance only. In case of danger, follow official warnings (e.g. IMGW).
+    sources: Data sources
+    project: ZUT group project
+
+gauge:
+    wind: { 0: calm, 1: light, 2: moderate, 3: strong }
+    rain: { 0: dry, 1: light, 2: moderate, 3: downpour }
+    hum: { 0: dry, 1: comfortable, 2: humid }
+    press: { 0: low, 1: normal, 2: high }
+
+warn:
+    header: Warning
+    level: "Level %level%"
+    active: Active
+    upcoming: Upcoming
+    from: from
+    until: until
+    content: Warning details
+auth:
+    login: Log in
+    logout: Log out
+    register: Sign up
+    tabs: Log in and sign up
+    login_title: Welcome back!
+    login_lead: Log in to get favourite towns, your own turtle and alerts.
+    register_title: Join the turtles
+    register_lead: The account is free. You can check the weather without it too.
+    register_submit: Create account
+    remember: Remember me
+    no_account: No account yet?
+    register_link: Sign up
+    have_account: Already have an account?
+    login_link: Log in
+    back_to_map: Back to the map
+    field:
+        email: E-mail
+        name: Name
+        password: Password
+        password_repeat: Repeat password
+    placeholder:
+        email: e.g. ola@example.com
+        name: e.g. Ola
+    help:
+        password: At least 8 characters.
+    error:
+        invalid: Invalid e-mail or password.
+        throttled: Too many failed login attempts. Try again in a few minutes.
+        blocked: This account has been blocked by an administrator.
+    flash:
+        registered: Account created — welcome to TurtleWeather!
+
+account:
+    title: My account
+    since: Member since
+    admin: administrator
+    change_password: Change password
+    save_password: Change password
+    delete_title: Delete account
+    delete_text: Deleting your account cannot be undone. You will lose your favourite towns and settings.
+    delete_confirm: Are you sure you want to delete your account? This cannot be undone.
+    delete_submit: Delete account permanently
+    field:
+        current_password: Current password
+        new_password: New password
+        confirm_password: Confirm with password
+    error:
+        csrf: Session expired — please try again.
+        delete_password: Wrong password — the account was not deleted.
+    flash:
+        password_changed: Your password has been changed.
+        deleted: Your account has been deleted.
+
+tip:
+    storm: Thunderstorm! Hide like me in your shell and stay at home.
+    snow: Hat, scarf and slow steps — it is slippery!
+    rain: Take an umbrella, a shell is not enough.
+    heavy_rain: Downpour! Umbrella and wellies are a must.
+    frost: Bitter frost — wear layers.
+    cold: It is cold! Warm jacket and gloves.
+    heat: Heatwave! Drink plenty of water and find some shade.
+    wind: Very windy — hold on to your hat and mind the umbrella.
+    fog: Foggy — slow down on the road and stay visible.
+    night: Good night, the turtles are asleep.
+    sunny_warm: A perfect day to warm your shell!
+    sunny: Sunny — a good day for a walk.
+    cloudy_cool: Cloudy and cool — take a jacket.
+    cloudy: Cloudy but dry — no umbrella needed.

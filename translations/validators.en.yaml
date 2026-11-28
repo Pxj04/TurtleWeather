@@ -1,0 +1,14 @@
+auth:
+    error:
+        email_blank: Please enter your e-mail.
+        email_invalid: This does not look like a valid e-mail address.
+        email_taken: An account with this e-mail already exists.
+        name_blank: Please enter a name.
+        name_short: The name must be at least 2 characters long.
+        name_long: The name can be at most 80 characters long.
+        password_blank: Please enter a password.
+        password_short: The password must be at least 8 characters long.
+        password_mismatch: The passwords do not match.
+account:
+    error:
+        current_password: Your current password is incorrect.

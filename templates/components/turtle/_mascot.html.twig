@@ -1,0 +1,87 @@
+{#
+    Żółw obok temperatury — obrys ikonki wybranej przez Adriannę (art/_mascot.svg.twig) + dodatki zależne od pogody.
+    Parametry: condition (clear|clouds|rain|snow|storm|fog|wind), temp (°C), night (bool), size (px szerokości).
+    Oko rysujemy osobno, żeby mrugało (^). Współrzędne = piksele oryginału × 3.
+    Docelowo żółw-maskotka to KAN-15 — tu wersja do okienka miejscowości.
+#}
+{% set size = size|default(130) %}
+{% set condition = condition|default('clouds') %}
+{% set temp = temp|default(10) %}
+{% set night = night|default(false) %}
+{% set hot = temp >= 27 %}
+{% set glasses = (condition == 'clear' and not night) or hot %}
+<svg class="mascot mascot--{{ condition }}" width="{{ size }}" height="{{ (size * 0.798)|round }}" viewBox="-20 -200 1140 910"
+     fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+
+    {# ---------- tło: krople, płatki, błyskawica, smugi wiatru, mgła ---------- #}
+    {% if condition in ['rain', 'storm'] %}
+        <g stroke="var(--ocean-1)" stroke-width="14">
+            <path d="M60 -80 l-16 40 M150 40 l-16 40 M880 -60 l-16 40 M1010 40 l-16 40 M960 180 l-16 40"/>
+        </g>
+    {% endif %}
+    {% if condition == 'storm' %}
+        <path d="M870 -110 l-60 110 h55 l-38 92 l105 -134 h-55 l38 -68 z" fill="var(--yellow)" stroke="none"/>
+    {% endif %}
+    {% if condition == 'snow' %}
+        <g fill="#fff" stroke="none">
+            <circle cx="60" cy="-40" r="14"/><circle cx="150" cy="90" r="11"/><circle cx="900" cy="-60" r="13"/><circle cx="1030" cy="60" r="10"/><circle cx="980" cy="200" r="12"/>
+        </g>
+    {% endif %}
+    {% if condition == 'wind' %}
+        <g stroke="var(--ocean-1)" stroke-width="14">
+            <path d="M-10 300 h130 a28 28 0 1 0 -28 -28"/><path d="M0 400 h110"/><path d="M-10 500 h120 a28 28 0 1 1 -28 28"/>
+        </g>
+    {% endif %}
+    {% if condition == 'fog' %}
+        <g stroke="rgb(255 255 255 / 45%)" stroke-width="26">
+            <path d="M0 120 h420 M560 40 h460"/>
+        </g>
+    {% endif %}
+
+    {# parasol — trzonek chowa się za żółwiem #}
+    {% if condition == 'rain' %}
+        <path d="M560 -20 V430" stroke-width="16"/>
+        <path d="M290 -10 Q560 -200 830 -10 Q785 -42 740 -10 Q695 -42 650 -10 Q605 -42 560 -10 Q515 -42 470 -10 Q425 -42 380 -10 Q335 -42 290 -10 Z"
+              fill="var(--yellow)" stroke-width="14"/>
+        <path d="M560 -104 v-34" stroke-width="16"/>
+    {% endif %}
+
+    {# ---------- żółw (obrys z wzoru) ---------- #}
+    {% include 'components/turtle/art/_mascot.svg.twig' %}
+
+    {# ---------- oko ---------- #}
+    {% if condition == 'storm' %}
+        <path d="M270 244 L306 260 L270 276" stroke-width="15"/>
+    {% elseif night and condition == 'clear' %}
+        <path d="M268 258 q24 18 48 0" stroke-width="15"/>
+    {% elseif not glasses %}
+        <g class="blink" style="--d: -2s">
+            <g class="blink__open" stroke="none">
+                <ellipse cx="292" cy="258" rx="22" ry="26" fill="currentColor"/>
+                <circle cx="285" cy="248" r="8" fill="var(--logo-fill)"/>
+            </g>
+            <path class="blink__shut" d="M268 266 L292 248 L316 266" stroke-width="15"/>
+        </g>
+    {% endif %}
+
+    {# ---------- dodatki ---------- #}
+    {% if glasses %}
+        <path d="M360 250 L452 232" stroke-width="14"/>
+        <rect x="222" y="212" width="146" height="86" rx="34" fill="var(--ocean-4)" stroke-width="14"/>
+        <path d="M250 238 h40" stroke="rgb(255 255 255 / 70%)" stroke-width="11"/>
+    {% endif %}
+    {% if hot %}
+        <path d="M455 150 q-22 34 0 46 q22 -12 0 -46z" fill="var(--ocean-1)" stroke="none"/>
+    {% endif %}
+    {% if condition == 'snow' %}
+        <path d="M200 206 C200 70 425 70 425 206 Z" fill="var(--yellow)" stroke-width="13"/>
+        <rect x="180" y="182" width="268" height="44" rx="22" fill="var(--ocean-1)" stroke-width="13"/>
+        <circle cx="312" cy="68" r="34" fill="#fff" stroke-width="13"/>
+        <path d="M300 420 Q385 466 470 428 L480 478 Q385 524 302 470 Z" fill="var(--ocean-1)" stroke-width="12"/>
+        <path d="M335 470 L305 600 L355 606 L376 490" fill="var(--ocean-1)" stroke-width="12"/>
+    {% endif %}
+    {% if condition == 'wind' %}
+        <path d="M300 420 Q385 466 470 428 L480 478 Q385 524 302 470 Z" fill="var(--yellow)" stroke-width="12"/>
+        <path class="mascot__scarf" d="M470 440 C560 410 630 470 740 420 C710 500 610 512 476 478 Z" fill="var(--yellow)" stroke-width="12"/>
+    {% endif %}
+</svg>

@@ -1,0 +1,33 @@
+{#
+    Motyw formularzy w stylu aplikacji: etykieta, pole, podpowiedź, błędy POD polem (SRS 5.1).
+#}
+{% use 'form_div_layout.html.twig' %}
+
+{% block form_row %}
+    {% set has_errors = errors|length > 0 %}
+    <div class="field{{ has_errors ? ' field--error' : '' }}">
+        {{ form_label(form, null, {label_attr: {class: 'field__label'}}) }}
+        {{ form_widget(form, {attr: (attr|default({}))|merge({class: ((attr.class|default('')) ~ ' field__input')|trim, 'aria-invalid': has_errors ? 'true' : 'false'})}) }}
+        {% if help %}<p class="field__help" id="{{ id }}_help">{{ help|trans({}, translation_domain) }}</p>{% endif %}
+        {{ form_errors(form) }}
+    </div>
+{% endblock %}
+
+{% block repeated_row %}
+    {{ form_row(form.first) }}
+    {{ form_row(form.second) }}
+    {% if errors|length > 0 %}<div class="field field--error">{{ form_errors(form) }}</div>{% endif %}
+{% endblock %}
+
+{% block form_errors %}
+    {% if errors|length > 0 %}
+        <ul class="field__errors" role="alert">
+            {% for error in errors %}<li>{{ error.message }}</li>{% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
+
+{% block widget_attributes %}
+    {% if attr.placeholder is defined %}{% set attr = attr|merge({placeholder: attr.placeholder|trans({}, translation_domain)}) %}{% endif %}
+    {{ parent() }}
+{% endblock %}

@@ -1,3 +1,928 @@
-body {
-    background-color: skyblue;
+/* =====================================================================
+   TurtleWeather — mapa na pełnym ekranie, przezroczyste panele (draft v3)
+   Paleta: odcienie oceanu + żółte akcenty.
+   ===================================================================== */
+
+:root {
+    --ocean-1: #6EACC9;   /* najjaśniejszy */
+    --ocean-2: #4986A7;
+    --ocean-3: #2B5F82;
+    --ocean-4: #133E62;   /* najciemniejszy */
+    --yellow: #FFC933;    /* akcent */
+    --yellow-dark: #E5AE14;
+
+    --text: #ffffff;
+    --text-dim: rgb(255 255 255 / 72%);
+    --text-faint: rgb(255 255 255 / 50%);
+    --line: rgb(255 255 255 / 16%);
+
+    --glass-bg: rgb(19 62 98 / 62%);
+    --glass-strong: rgb(19 62 98 / 84%);
+    --glass-hover: rgb(255 255 255 / 12%);
+    --glass-active: rgb(255 255 255 / 20%);
+    --logo-fill: #1a4669;
+
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 6px 24px rgb(8 28 46 / 35%);
+    --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --gap: 12px;
+    --ease: cubic-bezier(.2, .7, .2, 1);
 }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--text);
+    background: var(--ocean-4);
+}
+
+a { color: var(--ocean-1); }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
+button { font: inherit; color: inherit; }
+
+:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; border-radius: 6px; }
+
+.visually-hidden {
+    position: absolute !important;
+    width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.skip-link {
+    position: absolute; left: 8px; top: -48px; z-index: 2000;
+    padding: 8px 14px; border-radius: var(--radius-sm);
+    background: var(--yellow); color: var(--ocean-4); font-weight: 700; text-decoration: none;
+}
+.skip-link:focus { top: 8px; }
+
+/* Szkło — wspólny wygląd wszystkich paneli nad mapą */
+.glass {
+    background: var(--glass-bg);
+    border: 1px solid rgb(255 255 255 / 14%);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(12px) saturate(1.2);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+
+.icon {
+    width: 20px; height: 20px; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.icon--chevron { width: 16px; height: 16px; transition: transform .25s var(--ease); opacity: .8; }
+
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 40px; padding: 8px 18px;
+    border: 0; border-radius: 999px;
+    background: var(--yellow); color: var(--ocean-4);
+    font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.btn:hover { background: var(--yellow-dark); color: var(--ocean-4); }
+
+/* Komunikaty (sukces zielony, błąd czerwony) */
+.alert { margin: 0 0 8px; padding: 10px 14px; border-radius: var(--radius-sm); box-shadow: var(--shadow); color: #fff; }
+.alert--success { background: rgb(38 128 74 / 92%); }
+.alert--error { background: rgb(176 52 40 / 92%); }
+.flashes:empty { display: none; }
+
+/* Źródło danych (WF-08, WNF-12: generator wyraźnie oznaczony) */
+.src { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: rgb(110 172 201 / 30%); }
+.src--generated { background: rgb(255 201 51 / 30%); }
+.src--manual { background: rgb(255 255 255 / 22%); }
+
+/* =====================================================================
+   Pasek górny: logo + wyszukiwarka | logowanie
+   ===================================================================== */
+.topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+    padding: var(--gap);
+    pointer-events: none;
+}
+.topbar > * { pointer-events: auto; }
+
+.topbar__left {
+    flex: 0 1 560px; min-width: 0;
+    display: flex; align-items: center; gap: 10px;
+    padding: 5px 6px 5px 10px;
+    background: var(--glass-strong);
+}
+
+.brand {
+    display: inline-flex; align-items: center; gap: 8px; flex: none;
+    color: #fff; text-decoration: none;
+}
+.brand .turtle { display: block; }
+.brand__name { display: none; font-size: 21px; letter-spacing: .2px; line-height: 1; font-weight: 300; }
+.brand__name b { font-weight: 800; }
+
+.search { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
+.search__icon {
+    position: absolute; left: 12px; width: 17px; height: 17px;
+    fill: none; stroke: var(--text-dim); stroke-width: 2; stroke-linecap: round; pointer-events: none;
+}
+.search__input {
+    width: 100%; min-height: 40px; padding: 8px 12px 8px 38px;
+    border: 1px solid transparent; border-radius: 10px;
+    background: rgb(255 255 255 / 12%); color: #fff; font: inherit;
+}
+.search__input::placeholder { color: var(--text-dim); }
+.search__input:focus { outline: none; border-color: var(--yellow); background: rgb(255 255 255 / 18%); }
+.search__input::-webkit-search-cancel-button { filter: invert(1); }
+
+.suggestions {
+    position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 1100;
+    margin: 0; padding: 4px; list-style: none;
+    background: var(--glass-strong);
+    max-height: 320px; overflow-y: auto;
+}
+.suggestions__item { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+.suggestions__item[aria-selected="true"], .suggestions__item:hover { background: var(--glass-active); }
+.suggestions__name { font-weight: 600; }
+.suggestions__item small, .suggestions__empty { color: var(--text-dim); font-size: 13px; }
+.suggestions__empty { padding: 8px 10px; }
+
+.login {
+    display: inline-flex; align-items: center; gap: 8px; flex: none;
+    min-height: 52px; padding: 0 14px;
+    color: #fff; text-decoration: none; font-weight: 600;
+    transition: background .2s;
+}
+.login svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.login span { display: none; }
+.login:hover { background: var(--glass-strong); color: var(--yellow); }
+
+/* =====================================================================
+   Mapa
+   ===================================================================== */
+.layout-map { height: 100vh; height: 100dvh; overflow: hidden; }
+.layout-map .flashes {
+    position: fixed; z-index: 1001; top: 76px; left: 50%; transform: translateX(-50%);
+    width: min(420px, calc(100% - 24px));
+}
+
+.map-app { position: fixed; inset: 0; }
+.map-app__map { position: absolute; inset: 0; z-index: 0; background: var(--ocean-2); } /* własny kontekst warstw — kontrolki Leafleta nie wchodzą na panele */
+.map-app__status {
+    position: absolute; z-index: 900; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    padding: 10px 16px;
+}
+
+/* ---------- Wybór kraju ---------- */
+.country { position: absolute; z-index: 820; top: 74px; left: var(--gap); }
+.country__btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 40px; padding: 6px 12px 6px 12px;
+    font-weight: 600; cursor: pointer;
+}
+.country__btn:hover { background: var(--glass-strong); }
+.country__btn[aria-expanded="true"] .icon--chevron { transform: rotate(180deg); }
+.country__menu {
+    position: absolute; top: calc(100% + 6px); left: 0; min-width: 100%;
+    margin: 0; padding: 4px; list-style: none;
+    transform-origin: top left; animation: drop .18s var(--ease);
+}
+.country__option {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    width: 100%; padding: 8px 12px; border: 0; border-radius: 8px;
+    background: none; text-align: left; cursor: pointer; white-space: nowrap;
+}
+.country__option:hover, .country__option:focus-visible { background: var(--glass-hover); }
+.country__option[aria-checked="true"] { color: var(--yellow); font-weight: 700; }
+.country__option[aria-checked="true"]::after { content: "✓"; }
+
+@keyframes drop { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* ---------- Panel warstw: lista + rozwijane szczegóły (akordeon) ---------- */
+.layers {
+    position: absolute; z-index: 820; top: 74px; right: var(--gap);
+    width: 220px; padding: 4px 6px 6px;
+    max-height: calc(100% - 74px - 110px); overflow-y: auto;
+}
+.layers__head {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    padding: 8px 8px 6px; border: 0; background: none; cursor: pointer;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-dim);
+}
+.layers.is-collapsed .layers__head .icon--chevron { transform: rotate(-90deg); }
+.layers__list { margin: 0; padding: 0; list-style: none; }
+.layers.is-collapsed .layers__list { display: none; }
+
+.layer + .layer { margin-top: 2px; }
+.layer__btn {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    min-height: 40px; padding: 6px 10px;
+    border: 0; border-radius: 10px; background: none;
+    text-align: left; font-weight: 500; cursor: pointer;
+    transition: background .2s;
+}
+.layer__btn:hover { background: var(--glass-hover); }
+.layer__name { flex: 1; }
+.layer.is-active > .layer__btn { background: var(--glass-active); font-weight: 700; }
+.layer.is-active > .layer__btn .icon:first-child { color: var(--yellow); }
+.layer.is-open > .layer__btn .icon--chevron { transform: rotate(180deg); }
+.layer--switch .layer__btn .icon--chevron { display: none; }
+
+.layer__badge {
+    min-width: 20px; padding: 0 6px; border-radius: 999px;
+    background: var(--yellow); color: var(--ocean-4); font-size: 12px; font-weight: 800; text-align: center;
+}
+
+/* Animacja rozwijania: grid 0fr → 1fr */
+.layer__details {
+    display: grid; grid-template-rows: 0fr;
+    transition: grid-template-rows .3s var(--ease);
+}
+.layer.is-open > .layer__details { grid-template-rows: 1fr; }
+.layer__inner {
+    min-height: 0; overflow: hidden;
+    padding: 0 10px;
+    opacity: 0; transition: opacity .2s, padding .3s var(--ease);
+}
+.layer.is-open .layer__inner {
+    max-height: 220px; overflow-y: auto;
+    padding: 8px 10px 10px; opacity: 1;
+}
+
+.legend__bar { display: block; height: 8px; border-radius: 99px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%); }
+.legend__labels { display: flex; justify-content: space-between; margin-top: 3px; font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.layer__desc { margin: 8px 0 0; font-size: 12.5px; color: var(--text-dim); }
+
+.switch {
+    appearance: none; -webkit-appearance: none; flex: none;
+    position: relative; width: 34px; height: 20px; margin: 0;
+    border-radius: 99px; background: rgb(255 255 255 / 25%); cursor: pointer; transition: background .2s;
+}
+.switch::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px;
+    border-radius: 50%; background: #fff; transition: transform .2s var(--ease);
+}
+.switch:checked { background: var(--yellow); }
+.switch:checked::after { transform: translateX(14px); background: var(--ocean-4); }
+
+.warning-list { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.warning-empty { color: var(--text-dim); }
+.warning-item { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; padding: 8px 10px; border-radius: 10px; }
+.warning-item small { color: var(--text-dim); }
+.warning-item--l1 { background: rgb(255 201 51 / 22%); box-shadow: inset 0 0 0 1px rgb(255 201 51 / 35%); }
+.warning-item--l2 { background: rgb(255 154 60 / 24%); box-shadow: inset 0 0 0 1px rgb(255 154 60 / 38%); }
+.warning-item--l3 { background: rgb(255 90 78 / 26%); box-shadow: inset 0 0 0 1px rgb(255 90 78 / 42%); }
+
+/* ---------- Suwak czasu (WF-14) ---------- */
+.timebar {
+    position: absolute; z-index: 810; left: 0; right: 0; bottom: var(--dev-bar);
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px calc(var(--gap) + 4px) calc(8px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgb(19 62 98 / 82%), rgb(19 62 98 / 55%) 70%, rgb(19 62 98 / 0%));
+}
+.timebar__controls { display: flex; align-items: center; gap: 2px; flex: none; }
+.timebar__btn {
+    display: grid; place-items: center; width: 30px; height: 30px;
+    border: 0; border-radius: 50%; background: none; cursor: pointer;
+}
+.timebar__btn svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.timebar__btn:hover { background: var(--glass-hover); }
+.timebar__btn--play { width: 38px; height: 38px; background: var(--yellow); }
+.timebar__btn--play svg { fill: var(--ocean-4); stroke: none; width: 18px; height: 18px; }
+.timebar__btn--play:hover { background: var(--yellow-dark); }
+
+.timebar__track { position: relative; flex: 1; min-width: 0; padding-top: 30px; }
+.timebar__bubble {
+    position: absolute; top: 0; transform: translateX(-50%);
+    padding: 3px 9px; border-radius: 7px;
+    background: var(--ocean-4); color: #fff;
+    font-size: 12.5px; white-space: nowrap; text-transform: capitalize;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
+    pointer-events: none;
+}
+.timebar__bubble b { color: var(--yellow); margin-left: 3px; }
+.timebar__bubble::after {
+    content: ""; position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%);
+    border: 5px solid transparent; border-top-color: var(--ocean-4); border-bottom: 0;
+}
+
+.timebar__range {
+    -webkit-appearance: none; appearance: none; display: block;
+    width: 100%; height: 18px; margin: 0; background: transparent; cursor: pointer;
+}
+.timebar__range::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: rgb(255 255 255 / 85%); }
+.timebar__range::-moz-range-track { height: 4px; border-radius: 99px; background: rgb(255 255 255 / 85%); }
+.timebar__range::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px;
+    border-radius: 50%; background: var(--ocean-4); border: 3px solid var(--yellow); box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
+}
+.timebar__range::-moz-range-thumb {
+    width: 12px; height: 12px; border-radius: 50%; background: var(--ocean-4); border: 3px solid var(--yellow);
+}
+.timebar__range:focus-visible { outline: none; }
+.timebar__range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgb(255 201 51 / 45%); }
+
+.timebar__ticks { position: relative; height: 20px; }
+.timebar__tick { position: absolute; top: 2px; width: 1px; height: 4px; background: rgb(255 255 255 / 55%); }
+.timebar__tick--day { height: 8px; width: 2px; background: #fff; }
+.timebar__day {
+    position: absolute; top: 4px; padding-left: 6px;
+    font-size: 12px; font-weight: 700; white-space: nowrap; text-transform: capitalize;
+    text-shadow: 0 1px 3px rgb(0 0 0 / 50%);
+}
+
+/* ---------- Okienko z pogodą miejscowości ---------- */
+.city-panel {
+    position: absolute; z-index: 850; left: 0; right: 0; bottom: 0;
+    max-height: 66%; overflow-y: auto; overscroll-behavior: contain;
+    padding: 14px 16px 18px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--glass-strong);
+    animation: rise .25s var(--ease);
+}
+.city-panel[hidden] { display: none; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+.city-panel__close {
+    position: absolute; top: 12px; right: 12px; z-index: 3;
+    color: #fff; backdrop-filter: blur(6px);
+    width: 32px; height: 32px; border: 0; border-radius: 50%;
+    background: rgb(19 62 98 / 45%); cursor: pointer;
+}
+.city-panel__close:hover { background: rgb(255 255 255 / 24%); color: var(--yellow); }
+.city-panel__loading { display: flex; flex-direction: column; align-items: center; padding: 24px 0; color: var(--text-dim); }
+turbo-frame[aria-busy="true"] .city { opacity: .5; }
+
+.muted { color: var(--text-dim); }
+.city__head { margin-bottom: 18px; padding-right: 40px; }
+.city__name { margin: 0; font-size: 24px; font-weight: 700; }
+.city__where { margin: 2px 0 0; color: var(--text-dim); font-size: 13.5px; }
+.city__empty { text-align: center; padding: 16px 0; }
+.city .turtle { color: var(--ocean-1); }
+
+/* Aktualna pogoda: temperatura po lewej, żółw po prawej */
+.now { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.now__temp { font-size: 60px; font-weight: 300; line-height: .95; letter-spacing: -2px; }
+.now__cond { margin-top: 6px; font-weight: 600; }
+.now__feels { color: var(--text-dim); font-size: 13.5px; }
+.now__turtle { flex: none; }
+
+.warning { margin: 12px 0 0; padding: 8px 10px; border-radius: 10px; border-left: 3px solid var(--yellow); background: rgb(255 201 51 / 14%); font-size: 13.5px; }
+.warning p { margin: 4px 0 0; }
+.warning__time { display: block; font-size: 12.5px; color: var(--text-dim); }
+
+/* Wykresiki: wiatr (łuk), opady 24 h (słupki), wilgotność (pierścień), ciśnienie (wskazówka) */
+.gauges { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 18px 0 16px; }
+.gauge {
+    position: relative; margin: 0; padding: 10px 10px 8px;
+    border-radius: 14px; background: rgb(255 255 255 / 7%);
+    display: flex; flex-direction: column; align-items: center;
+}
+.gauge svg { width: 100%; max-width: 130px; height: auto; overflow: visible; }
+.gauge__track { fill: none; stroke: rgb(255 255 255 / 14%); stroke-width: 8; stroke-linecap: round; }
+.gauge__fill { fill: none; stroke-width: 8; stroke-linecap: round; }
+.gauge__fill--wind { stroke: var(--ocean-1); }
+.gauge__fill--hum { stroke: var(--yellow); }
+.gauge__needle { stroke: var(--yellow); stroke-width: 3; stroke-linecap: round; }
+.gauge__hub { fill: var(--yellow); }
+.bars__bg { fill: rgb(255 255 255 / 10%); }
+.bars__fill { fill: var(--ocean-1); }
+.gauge__value { margin-top: -4px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gauge__value small { font-size: 12px; font-weight: 500; color: var(--text-dim); }
+.gauge__value--center { position: absolute; top: 34px; left: 0; right: 0; text-align: center; margin: 0; font-size: 16px; }
+.gauge figcaption { margin-top: 2px; font-size: 12px; color: var(--text-dim); }
+.gauge:has(.gauge__value--center) figcaption { margin-top: 26px; }
+
+/* Przełącznik co 3 h / dzienna */
+.fc { position: relative; }
+.fc__radio { position: absolute; opacity: 0; pointer-events: none; }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgb(255 255 255 / 10%); margin-bottom: 12px; }
+.seg__btn { padding: 4px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; cursor: pointer; color: var(--text-dim); }
+.fc__radio:nth-of-type(1):checked ~ .seg .seg__btn--3h,
+.fc__radio:nth-of-type(2):checked ~ .seg .seg__btn--day { background: var(--yellow); color: var(--ocean-4); }
+.fc__radio:focus-visible ~ .seg { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.fc__radio:nth-of-type(1):checked ~ .days,
+.fc__radio:nth-of-type(2):checked ~ .hours { display: none; }
+
+/* Co 3 h — wysokie karty z gradientem */
+.hours { display: flex; gap: 8px; margin: 0; padding: 2px 2px 8px; list-style: none; overflow-x: auto; }
+.hour {
+    flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    width: 58px; padding: 10px 4px 8px; border-radius: 18px;
+    background: linear-gradient(180deg, rgb(110 172 201 / 38%), rgb(43 95 130 / 30%));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 10%);
+    font-size: 12px;
+}
+.hour--now { background: linear-gradient(180deg, rgb(255 201 51 / 45%), rgb(43 95 130 / 35%)); box-shadow: inset 0 0 0 1px rgb(255 201 51 / 70%); }
+.hour--newday { margin-left: 8px; }
+.hour__temp { font-size: 15px; font-weight: 700; }
+.hour__icon { font-size: 24px; line-height: 1.15; }
+.hour__rain { min-height: 1.3em; font-size: 11px; color: #bfe3f5; }
+.hour__time { font-weight: 600; color: var(--text-dim); }
+.hour--now .hour__time { color: #fff; }
+.hour__day { min-height: 1.2em; font-size: 11px; font-weight: 700; color: var(--yellow); }
+
+/* Dzienna — w stylu iPhone */
+.days { padding: 4px 12px; border-radius: 16px; background: rgb(255 255 255 / 7%); }
+.day {
+    display: grid; grid-template-columns: 52px 52px 34px 1fr 34px; align-items: center; gap: 8px;
+    padding: 9px 0; font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.day + .day { border-top: 1px solid var(--line); }
+.day__name { font-weight: 600; }
+.day__icon { display: flex; flex-direction: column; align-items: center; font-size: 20px; line-height: 1.1; }
+.day__icon small { font-size: 10.5px; color: #bfe3f5; }
+.day__min { text-align: right; color: var(--text-dim); }
+.day__max { font-weight: 700; }
+.day__bar {
+    position: relative; height: 5px; border-radius: 99px;
+    background: linear-gradient(90deg, #4986A7, #6EACC9, #9fd6c1, #FFC933, #FF9A3C);
+}
+.day__cover { position: absolute; top: 0; bottom: 0; background: rgb(14 44 70 / 92%); }
+.day__cover--l { left: 0; border-radius: 99px 0 0 99px; }
+.day__cover--r { right: 0; border-radius: 0 99px 99px 0; }
+.day__dot { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgb(14 44 70 / 92%); }
+
+/* Z jakiej stacji */
+.origin { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.origin__title { font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px; }
+.origin__list { margin: 0; padding: 0; list-style: none; }
+.origin__list li { display: grid; grid-template-columns: 1fr auto 60px 38px; align-items: center; gap: 8px; padding: 3px 0; }
+.origin__name { font-weight: 600; }
+.origin__meta { color: var(--text-dim); font-size: 12.5px; text-align: right; font-variant-numeric: tabular-nums; }
+.origin__weight { height: 4px; border-radius: 99px; background: rgb(255 255 255 / 12%); overflow: hidden; }
+.origin__weight i { display: block; height: 100%; background: var(--yellow); border-radius: 99px; }
+
+.city__source { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--text-dim); }
+
+/* ---------- Leaflet: warstwa kolorów, stacje, marker, dymek ---------- */
+.field-layer { position: absolute; top: 0; left: 0; pointer-events: none; }
+
+.st-marker { background: none; border: 0; }
+.st-pill {
+    position: absolute; transform: translate(-50%, -50%);
+    display: inline-flex; align-items: center; gap: 2px;
+    padding: 1px 8px 1px 5px; border-radius: 999px;
+    background: rgb(19 62 98 / 82%); color: #fff;
+    font: 600 12px/1.45 var(--font); white-space: nowrap;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+    backdrop-filter: blur(4px);
+    cursor: pointer;
+}
+.st-pill__icon { font-size: 12px; }
+.st-pill--generated { box-shadow: inset 0 0 0 1.5px var(--yellow), 0 1px 4px rgb(0 0 0 / 30%); }
+.st-pill--manual { box-shadow: inset 0 0 0 1.5px #fff, 0 1px 4px rgb(0 0 0 / 30%); }
+.st-pill--empty { padding: 1px 8px; color: var(--text-dim); }
+.is-zoomed-out .st-pill { font-size: 10.5px; padding: 0 6px; }
+.is-zoomed-out .st-pill__icon { display: none; }
+
+.city-marker { background: none; border: 0; }
+.city-marker svg { width: 28px; height: 36px; fill: var(--yellow); stroke: var(--ocean-4); stroke-width: 1.5; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 40%)); }
+.city-marker circle { fill: var(--ocean-4); stroke: none; }
+
+.leaflet-container { font-family: var(--font); }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip {
+    background: var(--glass-strong); color: #fff;
+    backdrop-filter: blur(12px); box-shadow: var(--shadow);
+}
+.leaflet-popup-content-wrapper { border-radius: var(--radius); }
+.leaflet-popup-content { margin: 12px 14px; font-size: 13px; line-height: 1.4; }
+.leaflet-container a.leaflet-popup-close-button { color: var(--text-dim); }  /* nadpisane niżej (sekcja dymków) */
+.leaflet-tooltip { background: var(--ocean-4); color: #fff; border: 0; border-radius: 6px; box-shadow: var(--shadow); }
+.leaflet-tooltip-top::before { border-top-color: var(--ocean-4); }
+
+.pp p { margin: 4px 0 0; color: var(--text-dim); }
+.pp__time { font-size: 12px; color: var(--text-dim); text-transform: capitalize; }
+.pp__main { display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; }
+.pp__temp { font-size: 36px; font-weight: 300; line-height: 1; }
+.pp__cond small { color: var(--text-dim); }
+.pp__stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 0 0 8px; }
+.pp__stats dt { font-size: 11px; color: var(--text-dim); }
+.pp__stats dd { margin: 0; font-weight: 700; }
+.pp__origin { border-top: 1px solid var(--line); padding-top: 6px; color: var(--text-dim); }
+.pp__origin ul { margin: 2px 0 4px; padding: 0; list-style: none; color: #fff; }
+.pp__origin li { display: flex; justify-content: space-between; gap: 8px; }
+
+/* Kontrolki Leafleta nad suwakiem czasu */
+.layout-map .leaflet-bottom { bottom: calc(78px + var(--dev-bar)); }
+.leaflet-control-attribution.leaflet-control {
+    margin: 0 !important; padding: 1px 8px; border-radius: 8px 0 0 8px;
+    background: rgb(19 62 98 / 55%); color: var(--text-dim); font-size: 10.5px;
+}
+.leaflet-control-attribution a { color: #fff; }
+.attr-warn { color: var(--yellow); }
+.leaflet-bar { border: 0 !important; box-shadow: var(--shadow) !important; border-radius: 10px !important; overflow: hidden; }
+.leaflet-bar a, .leaflet-bar a:hover {
+    width: 34px !important; height: 34px !important; line-height: 34px !important;
+    background: var(--glass-strong); color: #fff; border-bottom: 1px solid var(--line);
+}
+.leaflet-bar a:hover { color: var(--yellow); }
+.leaflet-control-zoom { display: none; }
+
+
+/* =====================================================================
+   Strona tymczasowa (logowanie — KAN-18)
+   ===================================================================== */
+.layout-page .site-main { min-height: 100vh; display: grid; place-items: center; padding: 90px 16px 24px; background: linear-gradient(160deg, var(--ocean-2), var(--ocean-4)); }
+.placeholder { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 420px; padding: 32px 24px; text-align: center; color: #fff; }
+.placeholder .turtle { color: var(--ocean-1); }
+.placeholder p { color: var(--text-dim); margin: 0 0 14px; }
+
+/* =====================================================================
+   Tablet / desktop
+   ===================================================================== */
+@media (min-width: 600px) {
+    .brand__name { display: inline; }
+    .login span { display: inline; }
+    .city-panel {
+        left: var(--gap); right: auto; top: 126px; bottom: calc(92px + var(--dev-bar));
+        width: 400px; max-height: none;
+        border-radius: var(--radius);
+    }
+    .leaflet-control-zoom { display: block; }
+}
+
+@media (max-width: 599px) {
+    /* Telefon: panel warstw startuje zwinięty do nagłówka */
+    .layers { width: auto; min-width: 150px; }
+    .timebar__btn:not(.timebar__btn--play) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Tryb dev: pasek debugowania Symfony (36 px) zasłaniałby suwak czasu — podnosimy suwak, gdy pasek jest rozwinięty.
+   Zwinięty pasek (mała ikonka „sf”) ma klasę .sf-toolbar-closed i wtedy nic nie przesuwamy.
+   W produkcji paska nie ma, więc --dev-bar zawsze = 0. */
+:root { --dev-bar: 0px; }
+body:has(.sf-toolbar:not(.sf-toolbar-closed) .sf-toolbarreset) { --dev-bar: 36px; }
+
+/* Paski przewijania: sam cienki uchwyt w kolorze strony, bez tła i strzałek */
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 28%) transparent; } }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 28%); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgb(255 201 51 / 70%); }
+::-webkit-scrollbar-button { display: none; height: 0; width: 0; }
+
+/* Panel warstw w trakcie animacji rozwijania — bez pasków przewijania */
+.layers.is-animating, .layers.is-animating .layer__inner { overflow: hidden !important; }
+
+/* Legenda na mapie */
+.map-legend {
+    position: absolute; z-index: 805; left: var(--gap); bottom: calc(96px + var(--dev-bar));
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 8px 12px; font-size: 12.5px; color: var(--text-dim);
+}
+.map-legend__row { display: flex; align-items: center; gap: 8px; }
+.st-pill--sample { position: static; transform: none; cursor: default; flex: none; }
+@media (max-width: 599px) { .map-legend { display: none; } }
+
+/* =====================================================================
+   Nagłówek okienka miejscowości: tło z krajobrazem i pogodą
+   ===================================================================== */
+.hero {
+    position: relative; z-index: 1;
+    margin: -14px -16px 0; padding: 16px 16px 6px;
+    min-height: 210px; overflow: hidden;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: linear-gradient(180deg, #6EACC9 0%, #4986A7 70%, #2B5F82 100%);
+}
+.hero--clouds { background: linear-gradient(180deg, #86a8bd 0%, #557f9b 70%, #2B5F82 100%); }
+.hero--rain   { background: linear-gradient(180deg, #6a8aa1 0%, #3f6886 70%, #22506f 100%); }
+.hero--storm  { background: linear-gradient(180deg, #4a5d72 0%, #2c4560 70%, #17324c 100%); }
+.hero--snow   { background: linear-gradient(180deg, #a9c3d3 0%, #6f97b2 70%, #3b6a8c 100%); }
+.hero--fog    { background: linear-gradient(180deg, #a3b5c1 0%, #74909f 70%, #46677d 100%); }
+.hero--wind   { background: linear-gradient(180deg, #7fb6cf 0%, #4986A7 70%, #2B5F82 100%); }
+.hero--night  { background: linear-gradient(180deg, #0c2846 0%, #133E62 70%, #1c4d74 100%); }
+
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero__content { position: relative; z-index: 1; text-shadow: 0 1px 6px rgb(8 28 46 / 45%); }
+.hero .city__name { font-size: 26px; }
+.hero .city__where { margin: 0 0 2px; color: rgb(255 255 255 / 85%); }
+.hero .now { align-items: flex-end; justify-content: flex-start; gap: 0; }
+.hero .now__main { flex: 1; padding-left: 14%; }
+.mascot__scarf { transform-box: fill-box; transform-origin: 0 50%; animation: scarf 1.4s ease-in-out infinite; }
+@keyframes scarf { 50% { scale: 1 .8; rotate: -4deg; } }
+.hero .now__temp { font-size: 64px; font-weight: 700; letter-spacing: -2px; line-height: .9; }
+.hero .now__cond { margin-top: 8px; font-weight: 700; }
+.hero .now__feels { color: rgb(255 255 255 / 85%); }
+.hero .now__turtle { margin: 0 -6px -2px 0; color: #fff; --logo-fill: #1d4c72; filter: drop-shadow(0 3px 6px rgb(8 28 46 / 35%)); }
+.city-panel__close { z-index: 3; }
+
+/* animacje tła */
+.cloud { animation: drift 26s ease-in-out infinite alternate; }
+.cloud--2 { animation-duration: 34s; animation-direction: alternate-reverse; }
+.cloud--3 { animation-duration: 30s; }
+@keyframes drift { from { transform: translateX(-14px); } to { transform: translateX(18px); } }
+.sun-glow { transform-origin: 330px 46px; animation: pulse 4s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.12); opacity: .1; } }
+.twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+.twinkle--2 { animation-delay: 1.2s; }
+@keyframes twinkle { 50% { opacity: .2; } }
+.waves path { animation: wave-x 5s ease-in-out infinite alternate; }
+@keyframes wave-x { to { transform: translateX(10px); } }
+.beam { transform-origin: 309px 127px; animation: beam 5s ease-in-out infinite; }
+@keyframes beam { 50% { transform: rotate(-8deg); } }
+.fx-rain__d { animation: fall .9s linear infinite; animation-delay: calc(var(--i) * -0.13s); }
+@keyframes fall { from { transform: translate(0, -30px); opacity: 0; } 20% { opacity: 1; } to { transform: translate(-8px, 90px); opacity: 0; } }
+.fx-snow__f { animation: snow 5s linear infinite; animation-delay: calc(var(--i) * -0.4s); }
+@keyframes snow { from { transform: translate(0, -40px); opacity: 0; } 15% { opacity: 1; } to { transform: translate(12px, 120px); opacity: 0; } }
+.fx-bolt { opacity: 0; animation: flash 4s infinite; }
+@keyframes flash { 0%, 88%, 100% { opacity: 0; } 90%, 94% { opacity: 1; } 92% { opacity: .2; } }
+.fx-fog path { animation: wave-x 8s ease-in-out infinite alternate; }
+.fx-wind path { stroke-dasharray: 120; animation: gust 2.6s linear infinite; }
+@keyframes gust { from { stroke-dashoffset: 240; } to { stroke-dashoffset: 0; } }
+
+/* =====================================================================
+   Żółwiki w wykresikach — tylko delikatny ruch: mruganie, wiaterek, kropelki, pływanie
+   ===================================================================== */
+.gauge .tg { width: 100%; max-width: 150px; height: auto; color: #fff; --logo-fill: #1d4c72; overflow: visible; }
+.gauge__value { margin-top: 2px; }
+.gauge figcaption span { color: var(--yellow); font-weight: 600; }
+
+/* Mruganie: co kilka sekund oczka na chwilę zamieniają się w ^^ */
+.blink__shut { opacity: 0; }
+.blink__open, .blink__shut { animation: blink-open 5s infinite; animation-delay: var(--d, 0s); }
+.blink__shut { animation-name: blink-shut; }
+@keyframes blink-open { 0%, 93%, 100% { opacity: 1; } 95%, 98% { opacity: 0; } }
+@keyframes blink-shut { 0%, 93%, 100% { opacity: 0; } 95%, 98% { opacity: 1; } }
+
+/* Wiatr: smugi płyną z lewej, żółw lekko pochyla się pod wiatr */
+.wl__l { stroke-dasharray: 50; animation: gust-s 2.6s linear infinite; }
+.wl__l--2 { animation-delay: -.9s; } .wl__l--3 { animation-delay: -1.6s; } .wl__l--4 { animation-delay: -.4s; }
+.tg--wind-2 .wl__l { animation-duration: 1.6s; }
+.tg--wind-3 .wl__l { animation-duration: 1s; }
+@keyframes gust-s { from { stroke-dashoffset: 100; opacity: 0; } 30% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 0; } }
+.wl__leaf { animation: leaf 1.8s linear infinite; }
+@keyframes leaf { from { transform: translate(-10px, 0) rotate(0); opacity: 0; } 20% { opacity: 1; } to { transform: translate(60px, 12px) rotate(300deg); opacity: 0; } }
+.sk__turtle { transform-box: view-box; transform-origin: 490px 800px; rotate: var(--lean); }
+.tg--wind-1 .sk__turtle, .tg--wind-2 .sk__turtle, .tg--wind-3 .sk__turtle { animation: lean 2.2s ease-in-out infinite; }
+@keyframes lean { 50% { rotate: calc(var(--lean) + 2deg); } }
+
+/* Opady: żółwik na liściu kołysze się na wodzie */
+.float { animation: float 3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes float { 0%, 100% { translate: 0 0; rotate: -2deg; } 50% { translate: 0 1.5px; rotate: 2deg; } }
+.wave { animation: wave 3.2s linear infinite; }
+@keyframes wave { to { transform: translateX(-30px); } }
+.rd__d { animation: drop 1.2s linear infinite; }
+.rd__d--2 { animation-delay: -.4s; } .rd__d--3 { animation-delay: -.8s; }
+@keyframes drop { from { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(22px); opacity: 0; } }
+.spill__d { animation: drip 1.6s ease-in infinite; }
+.spill__d--2 { animation-delay: -.8s; }
+@keyframes drip { from { transform: translateY(0); opacity: 1; } to { transform: translateY(20px); opacity: 0; } }
+
+/* Wilgotność: krople powoli spływają jak po szybie, przy dużej wilgotności unosi się para */
+.glass__d { animation: glass 4.4s ease-in infinite; animation-delay: var(--d, 0s); }
+@keyframes glass { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 60% { transform: translateY(18px); } 100% { transform: translateY(46px); opacity: 0; } }
+.steam__s { animation: steam 3s ease-out infinite; }
+.steam__s--2 { animation-delay: -1s; } .steam__s--3 { animation-delay: -2s; }
+@keyframes steam { from { transform: translateY(8px); opacity: 0; } 40% { opacity: .9; } to { transform: translateY(-8px); opacity: 0; } }
+
+/* Ciśnienie: w normie żółw spokojnie oddycha; niskie — śpi (z), wysokie — gwiazdki */
+.pt--breathe { animation: breathe 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes breathe { 50% { scale: 1.02 .975; } }
+.zz__z { animation: zz 2.6s ease-in-out infinite; }
+.zz__z--2 { animation-delay: -1.3s; }
+@keyframes zz { from { transform: translate(0, 4px); opacity: 0; } 30% { opacity: 1; } to { transform: translate(6px, -8px); opacity: 0; } }
+.stars__spin { animation: spin 3s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+/* Kółka deskorolki kręcą się — szybciej przy mocniejszym wietrze */
+.sk__wheel { transform-box: view-box; animation: spin 3s linear infinite; }
+.tg--wind-1 .sk__wheel { animation-duration: 1.6s; }
+.tg--wind-2 .sk__wheel { animation-duration: .9s; }
+.tg--wind-3 .sk__wheel { animation-duration: .5s; }
+.gauge .tg--wind, .gauge .tg--hum, .gauge .tg--press { max-width: 130px; }
+
+/* Ostrzeżenia na mapie: znaczek ⚠ ze stopniem + dymek */
+.warn-marker { background: none; border: 0; }
+.warn-badge {
+    position: absolute; transform: translate(-50%, -50%);
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 9px; border-radius: 999px;
+    font: 800 12.5px/1.4 var(--font); color: var(--ocean-4); white-space: nowrap;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 35%); cursor: pointer;
+    animation: warn-pulse 2.4s ease-in-out infinite;
+}
+.warn-badge--l1 { background: #FFC933; }
+.warn-badge--l2 { background: #FF9A3C; }
+.warn-badge--l3 { background: #FF5A4E; color: #fff; }
+@keyframes warn-pulse { 50% { box-shadow: 0 0 0 6px rgb(255 201 51 / 0%), 0 2px 8px rgb(0 0 0 / 35%); transform: translate(-50%, -50%) scale(1.06); } }
+.warning-item { cursor: pointer; transition: background .2s; }
+.warning-item:hover, .warning-item:focus-visible { filter: brightness(1.25); }
+
+/* Dymki Leafleta — ciemne szkło z palety. Selektory z .leaflet-container, bo CSS Leafleta ładuje się po naszym. */
+.leaflet-container .leaflet-popup-content-wrapper,
+.leaflet-container .leaflet-popup-tip {
+    background: rgb(14 44 70 / 94%); color: #fff;
+    backdrop-filter: blur(12px); box-shadow: 0 8px 28px rgb(8 28 46 / 45%);
+}
+.leaflet-container .leaflet-popup-content-wrapper { border-radius: 14px; border: 1px solid rgb(255 255 255 / 12%); }
+.leaflet-container .leaflet-popup-content { margin: 14px 16px; font-size: 13px; line-height: 1.45; }
+.leaflet-container .leaflet-popup-content .pp { padding-right: 18px; }
+.leaflet-container a.leaflet-popup-close-button {
+    top: 8px; right: 8px; width: 26px; height: 26px;
+    display: grid; place-items: center; padding: 0;
+    border-radius: 50%; background: rgb(255 255 255 / 12%);
+    color: #fff; font: 400 18px/1 var(--font);
+}
+.leaflet-container a.leaflet-popup-close-button:hover { background: rgb(255 255 255 / 24%); color: var(--yellow); }
+
+/* Dymek ostrzeżenia: bez paska z boku, tytuł w kolorze stopnia */
+
+/* ---------- Kafelki ostrzeżeń w panelu ---------- */
+.warning-item__level { font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: rgb(255 255 255 / 75%); }
+.warning-item strong { font-size: 14px; line-height: 1.25; }
+.warning-item__when b { color: #fff; font-weight: 700; }
+
+/* ---------- Dymek punktu na mapie ---------- */
+.pp--point .pp__time { color: var(--yellow); font-weight: 600; font-size: 12.5px; }
+.pp--point .pp__main { margin: 4px 0 10px; }
+.pp--point .pp__temp { font-size: 42px; font-weight: 700; letter-spacing: -1px; }
+.pp--point .pp__cond { display: flex; flex-direction: column; }
+.pp--point .pp__cond b { font-size: 14px; }
+.pp--point .pp__stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 0 0 12px;
+    padding: 10px 6px; border-radius: 12px; background: rgb(255 255 255 / 8%);
+}
+.pp__stat { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.pp__stat svg { width: 20px; height: 20px; fill: none; stroke: var(--ocean-1); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pp__stat b { font-size: 13px; white-space: nowrap; }
+.pp__stat small { font-size: 10.5px; color: var(--text-dim); }
+.pp--point .pp__origin { border-top: 0; padding-top: 0; }
+.pp__label { margin-bottom: 4px; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--text-dim); }
+.pp--point .pp__origin ul { margin: 0 0 8px; }
+.pp--point .pp__origin li { display: grid; grid-template-columns: 1fr auto 54px 34px; align-items: center; gap: 8px; padding: 2px 0; }
+.pp__st-name { font-weight: 600; }
+.pp__st-km, .pp__st-pct { color: var(--text-dim); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+.pp__st-bar { height: 4px; border-radius: 99px; background: rgb(255 255 255 / 14%); overflow: hidden; }
+.pp__st-bar i { display: block; height: 100%; border-radius: 99px; background: var(--yellow); }
+.pp__src { font-size: 12px; color: var(--text-dim); }
+
+/* ---------- Dymek ostrzeżenia ---------- */
+.pp--warn { --wc: #FFC933; }
+.pp--warn.pp--l2 { --wc: #FF9A3C; }
+.pp--warn.pp--l3 { --wc: #FF6B5E; }
+.pw__head { margin-right: 22px; font-size: 12px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--wc); }
+.pw__title { margin: 2px 0 8px; font-size: 18px; font-weight: 700; line-height: 1.2; color: #fff; }
+.pw__row { margin-bottom: 3px; font-size: 13px; color: rgb(255 255 255 / 85%); }
+.pw__status { color: var(--wc); }
+.pw__desc { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); text-align: center; }
+.pw__desc-label { margin-bottom: 4px; font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--text-dim); }
+.pw__desc p { margin: 0; line-height: 1.45; color: rgb(255 255 255 / 92%); }
+
+/* ===== Dymki v2: półprzezroczyste, większy ✕, wycentrowana temperatura, zaokrąglony pasek wartości ===== */
+.leaflet-container .leaflet-popup-content-wrapper,
+.leaflet-container .leaflet-popup-tip { background: rgb(14 44 70 / 78%); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); }
+.leaflet-container .leaflet-popup-content-wrapper { border-radius: 20px; }
+.leaflet-container a.leaflet-popup-close-button { top: 10px; right: 10px; width: 32px; height: 32px; font-size: 24px; }
+.leaflet-container .leaflet-popup-content .pp { padding-right: 0; }
+
+.pp--point .pp__time { margin-right: 36px; font-size: 13px; }
+.pp--point .pp__main { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0 12px; }
+.pp--point .pp__temp { font-size: 52px; font-weight: 700; letter-spacing: -1.5px; line-height: 1; }
+.pp__icon { font-size: 34px; line-height: 1; }
+.pp--point .pp__cond b { font-size: 17px; line-height: 1.2; }
+.pp--point .pp__cond small { font-size: 13px; color: var(--text-dim); }
+.pp--point .pp__stats {
+    grid-template-columns: repeat(4, 1fr); gap: 0; margin: 0 0 14px;
+    padding: 10px 4px; border-radius: 999px; background: rgb(110 172 201 / 20%);
+}
+.pp__stat { gap: 1px; }
+.pp__stat b { font-size: 14px; }
+.pp__stat small { font-size: 11px; }
+.pp__label { font-size: 11.5px; }
+.pp--point .pp__origin li { font-size: 13.5px; }
+
+/* Dymek ostrzeżenia v2 */
+.pw__head { font-size: 17px; letter-spacing: .3px; line-height: 1.2; margin: 0 40px 2px 0; }
+.pw__title { margin: 0 0 6px; font-size: 15px; color: var(--wc); }
+.pw__row { margin-bottom: 2px; font-size: 13.5px; }
+.pw__status { color: #fff; }
+.pw__desc { margin-top: 10px; padding-top: 0; border-top: 0; }
+.pw__desc-label { margin-bottom: 2px; }
+.pw__desc p { font-size: 14px; line-height: 1.4; }
+/* Leaflet nadaje akapitom w dymkach margines 17px — zerujemy go */
+.leaflet-container .leaflet-popup-content .pw__desc p,
+.leaflet-container .leaflet-popup-content .pp p { margin: 0; }
+.leaflet-container .leaflet-popup-content .pw__desc-label { margin-bottom: 1px; }
+.pp--point .pp__stats { padding: 10px 16px; }
+
+/* Przełącznik języka PL/EN obok logowania */
+.topbar__right { display: flex; align-items: flex-start; gap: 8px; }
+.lang { display: inline-flex; align-items: center; gap: 2px; min-height: 52px; padding: 0 6px; }
+.lang__link { padding: 6px 10px; border-radius: 999px; color: var(--text-dim); font-size: 13px; font-weight: 700; text-decoration: none; }
+.lang__link:hover { color: #fff; }
+.lang__link[aria-current="true"] { background: var(--yellow); color: var(--ocean-4); }
+/* ✕ bez tła (okienko miejscowości i dymki) */
+.city-panel__close, .city-panel__close:hover,
+.leaflet-container a.leaflet-popup-close-button, .leaflet-container a.leaflet-popup-close-button:hover { background: none; backdrop-filter: none; box-shadow: none; }
+/* PL/EN: zaokrąglona pigułka, wybrany język w okrągłym kółku */
+.lang.glass { border-radius: 999px; padding: 0 9px; gap: 4px; }
+.lang__link { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; }
+
+/* =====================================================================
+   Logowanie, rejestracja, konto (KAN-18) — szklana karta na tle krajobrazu
+   ===================================================================== */
+.layout-auth { min-height: 100vh; background: linear-gradient(180deg, #86a8bd 0%, #4986A7 55%, #2B5F82 100%); }
+.layout-auth .topbar { position: fixed; }
+.layout-auth .flashes { position: fixed; z-index: 1001; top: 76px; left: 50%; transform: translateX(-50%); width: min(420px, calc(100% - 24px)); }
+.layout-auth .site-main { min-height: 100vh; }
+.auth { position: relative; min-height: 100vh; display: grid; place-items: center; padding: 96px 16px 40px; overflow: hidden; }
+.auth__bg { position: fixed; left: 0; right: 0; bottom: 0; height: 46vh; z-index: 0; pointer-events: none; }
+.auth__bg .scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.auth__card {
+    position: relative; z-index: 1;
+    width: min(400px, 100%); padding: 22px 26px 20px;
+    background: rgb(19 62 98 / 72%); border-radius: 24px;
+    display: flex; flex-direction: column; align-items: stretch;
+}
+.auth__card--wide { width: min(460px, 100%); }
+.auth__mascot { display: flex; justify-content: center; color: #fff; --logo-fill: #1d4c72; margin-bottom: 4px; }
+.auth__title { margin: 0; text-align: center; font-size: 24px; font-weight: 800; }
+.auth__lead { margin: 4px 0 14px; text-align: center; font-size: 14px; color: var(--text-dim); }
+
+.auth__tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 16px; border-radius: 999px; background: rgb(255 255 255 / 10%); }
+.auth__tab { padding: 8px 10px; border-radius: 999px; text-align: center; font-size: 14px; font-weight: 700; color: var(--text-dim); text-decoration: none; transition: background .2s, color .2s; }
+.auth__tab:hover { color: #fff; }
+.auth__tab[aria-current="page"] { background: var(--yellow); color: var(--ocean-4); }
+
+.auth__form { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+.auth .alert { margin: 0 0 12px; box-shadow: none; font-size: 14px; }
+
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field__label { font-size: 13px; font-weight: 600; color: rgb(255 255 255 / 85%); }
+.field__input {
+    width: 100%; min-height: 44px; padding: 10px 14px;
+    border: 1px solid rgb(255 255 255 / 14%); border-radius: 14px;
+    background: rgb(255 255 255 / 10%); color: #fff; font: inherit; font-size: 15px;
+    transition: border-color .2s, background .2s;
+}
+.field__input::placeholder { color: rgb(255 255 255 / 45%); }
+.field__input:focus { outline: none; border-color: var(--yellow); background: rgb(255 255 255 / 16%); }
+.field--error .field__input { border-color: #FF6B5E; }
+.field__help { margin: 0; font-size: 12px; color: var(--text-dim); }
+.field__errors { margin: 0; padding: 0; list-style: none; font-size: 12.5px; font-weight: 600; color: #FF8A80; }
+
+.auth__remember { display: flex; align-items: center; gap: 10px; font-size: 14px; color: rgb(255 255 255 / 85%); cursor: pointer; }
+.auth__submit {
+    margin-top: 4px; min-height: 46px; border: 0; border-radius: 999px;
+    background: var(--yellow); color: var(--ocean-4); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer;
+    transition: background .2s, transform .1s;
+}
+.auth__submit:hover { background: var(--yellow-dark); }
+.auth__submit:active { transform: scale(.98); }
+.auth__submit--danger { background: rgb(255 90 78 / 85%); color: #fff; }
+.auth__submit--danger:hover { background: #FF5A4E; }
+
+.auth__alt { margin: 14px 0 0; text-align: center; font-size: 14px; color: var(--text-dim); }
+.auth__alt a, .auth__back { color: var(--yellow); font-weight: 700; text-decoration: none; }
+.auth__alt a:hover, .auth__back:hover { text-decoration: underline; }
+.auth__back { display: block; margin-top: 10px; text-align: center; font-size: 13px; }
+
+/* Konto */
+.acc__head { display: flex; align-items: center; gap: 12px; }
+.acc__avatar, .login__avatar {
+    display: grid; place-items: center; flex: none; border-radius: 50%;
+    background: var(--yellow); color: var(--ocean-4); font-weight: 800;
+}
+.acc__avatar { width: 52px; height: 52px; font-size: 22px; }
+.login__avatar { width: 28px; height: 28px; font-size: 13px; }
+.acc__name { text-align: left; font-size: 22px; }
+.acc__email { text-align: left; margin: 0; }
+.acc__logout { margin-left: auto; padding: 8px 14px; border-radius: 999px; background: rgb(255 255 255 / 12%); color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.acc__logout:hover { background: rgb(255 255 255 / 22%); color: var(--yellow); }
+.acc__since { margin: 10px 0 4px; font-size: 13px; color: var(--text-dim); }
+.acc__section { margin-top: 16px; }
+.acc__h { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--text-dim); }
+.acc__danger { padding: 14px; border-radius: 16px; background: rgb(255 90 78 / 12%); }
+.acc__danger .acc__h { color: #FF8A80; }
+.acc__danger-text { margin: 0 0 10px; font-size: 13px; color: rgb(255 255 255 / 80%); }
+.layout-auth .topbar__left { flex: 0 0 auto; padding-right: 16px; }
+
+/* Porada żółwia (WF-17) — dymek pod żółwiem, ogonek wskazuje na niego */
+.hero .tip {
+    position: relative; margin: 10px 0 4px auto; max-width: 78%;
+    padding: 7px 12px; border-radius: 14px;
+    background: rgb(255 255 255 / 92%); color: var(--ocean-4);
+    font-size: 13.5px; font-weight: 600; line-height: 1.35; text-shadow: none;
+    box-shadow: 0 4px 14px rgb(8 28 46 / 25%);
+}
+.hero .tip::before {
+    content: ""; position: absolute; top: -7px; right: 56px;
+    border: 7px solid transparent; border-top: 0; border-bottom-color: rgb(255 255 255 / 92%);
+}
+
+/* Ostrzeżenie w okienku miejscowości — kafelek w kolorze stopnia, jak na liście */
+.warning { display: flex; flex-direction: column; gap: 1px; margin: 12px 0 0; padding: 9px 12px; border: 0; border-radius: 12px; font-size: 13.5px; }
+.warning--l1 { background: rgb(255 201 51 / 22%); box-shadow: inset 0 0 0 1px rgb(255 201 51 / 35%); }
+.warning--l2 { background: rgb(255 154 60 / 24%); box-shadow: inset 0 0 0 1px rgb(255 154 60 / 38%); }
+.warning--l3 { background: rgb(255 90 78 / 26%); box-shadow: inset 0 0 0 1px rgb(255 90 78 / 42%); }
+.warning__level { font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: rgb(255 255 255 / 75%); }
+.warning__title { font-size: 15px; }
+.warning__time { color: rgb(255 255 255 / 80%); font-size: 12.5px; }
+.warning p { margin: 4px 0 0; }

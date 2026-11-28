@@ -1,0 +1,123 @@
+{#
+    Minimalistyczne tło okienka miejscowości: krajobraz wg miejsca + pogoda + pora dnia.
+    Parametry: scene (plains|coast|mountains|greece), condition (clear|clouds|rain|snow|storm|fog|wind), night (bool).
+#}
+{% set scene = scene|default('plains') %}
+{% set condition = condition|default('clouds') %}
+{% set night = night|default(false) %}
+{% set far = night ? 'rgb(8 30 52 / 55%)' : 'rgb(19 62 98 / 38%)' %}
+{% set mid = night ? 'rgb(8 30 52 / 75%)' : 'rgb(19 62 98 / 58%)' %}
+{% set near = night ? 'rgb(6 24 42 / 92%)' : 'rgb(19 62 98 / 82%)' %}
+{% set cloudy = condition in ['clouds', 'rain', 'snow', 'storm', 'fog'] %}
+<svg class="scene scene--{{ scene }}" viewBox="0 0 400 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    {# ---------- niebo: słońce / księżyc i gwiazdy ---------- #}
+    {% if night %}
+        <g class="stars-sky" fill="#fff">
+            <circle cx="40" cy="30" r="1.2"/><circle cx="120" cy="18" r="1"/><circle class="twinkle" cx="190" cy="40" r="1.4"/>
+            <circle cx="250" cy="22" r="1"/><circle class="twinkle twinkle--2" cx="360" cy="70" r="1.2"/><circle cx="80" cy="70" r=".9"/>
+        </g>
+        {% if not cloudy or condition == 'clouds' %}
+            <path d="M318 26 a20 20 0 1 0 22 28 a16 16 0 0 1 -22 -28z" fill="#f4e7b4" opacity=".95"/>
+        {% endif %}
+    {% elseif condition in ['clear', 'clouds', 'wind'] %}
+        <circle class="sun-glow" cx="330" cy="46" r="38" fill="var(--yellow)" opacity=".18"/>
+        <circle cx="330" cy="46" r="22" fill="var(--yellow)" opacity=".95"/>
+    {% endif %}
+
+    {# ---------- chmury ---------- #}
+    {% if cloudy %}
+        {% set cl = condition in ['storm', 'rain'] ? 'rgb(220 232 240 / 30%)' : 'rgb(255 255 255 / 34%)' %}
+        <g class="clouds">
+            <path class="cloud" d="M40 56 a16 16 0 0 1 28 -10 a20 20 0 0 1 38 6 a12 12 0 0 1 4 24 h-66 a10 10 0 0 1 -4 -20z" fill="{{ cl }}"/>
+            <path class="cloud cloud--2" d="M230 40 a14 14 0 0 1 24 -8 a18 18 0 0 1 34 6 a11 11 0 0 1 3 21 h-58 a9 9 0 0 1 -3 -19z" fill="{{ cl }}"/>
+            {% if condition != 'clouds' %}
+                <path class="cloud cloud--3" d="M130 26 a12 12 0 0 1 20 -6 a15 15 0 0 1 28 5 a9 9 0 0 1 3 17 h-48 a8 8 0 0 1 -3 -16z" fill="{{ cl }}"/>
+            {% endif %}
+        </g>
+    {% endif %}
+
+    {# ---------- krajobraz ---------- #}
+    {% if scene == 'mountains' %}
+        <path d="M0 150 L50 96 L82 124 L130 70 L178 126 L220 92 L268 140 L320 84 L372 128 L400 112 V210 H0Z" fill="{{ far }}"/>
+        <path d="M130 70 L118 84 L126 82 L132 88 L138 82 L146 86Z M320 84 L310 96 L318 94 L324 100 L330 94 L336 96Z M50 96 L42 106 L50 104 L56 108Z" fill="rgb(255 255 255 / 55%)"/>
+        <path d="M0 176 Q70 150 150 168 T300 160 T400 166 V210 H0Z" fill="{{ mid }}"/>
+        <g fill="{{ near }}">
+            <path d="M40 190 l10 -26 l10 26z M58 192 l8 -20 l8 20z M290 188 l10 -28 l10 28z M312 190 l8 -20 l8 20z"/>
+            <path d="M0 194 Q100 180 200 192 T400 188 V210 H0Z"/>
+        </g>
+    {% elseif scene == 'coast' %}
+        <path d="M0 140 Q60 130 120 138 T260 134 T400 138 V210 H0Z" fill="{{ far }}"/>
+        <rect x="0" y="150" width="400" height="60" fill="rgb(110 172 201 / 30%)"/>
+        <g class="waves" stroke="rgb(255 255 255 / 40%)" stroke-width="2" fill="none" stroke-linecap="round">
+            <path d="M20 162 q8 -4 16 0 t16 0 M130 170 q8 -4 16 0 t16 0 M240 160 q8 -4 16 0 t16 0"/>
+        </g>
+        <g fill="{{ near }}">
+            <path d="M296 186 l6 -54 h14 l6 54z"/>
+            <rect x="298" y="122" width="22" height="10" rx="2"/>
+        </g>
+        <path d="M302 150 h14 M300 168 h18" stroke="rgb(255 255 255 / 45%)" stroke-width="5"/>
+        <path class="beam" d="M309 127 L400 110 L400 144 Z" fill="var(--yellow)" opacity="{{ night ? '.35' : '.12' }}"/>
+        <circle cx="309" cy="127" r="4" fill="var(--yellow)"/>
+        <path d="M0 190 Q80 172 170 186 Q250 198 400 182 V210 H0Z" fill="rgb(255 201 51 / 22%)"/>
+        <path d="M0 200 Q100 190 220 198 T400 196 V210 H0Z" fill="{{ near }}"/>
+    {% elseif scene == 'greece' %}
+        <rect x="0" y="150" width="400" height="60" fill="rgb(110 172 201 / 32%)"/>
+        <g class="waves" stroke="rgb(255 255 255 / 40%)" stroke-width="2" fill="none" stroke-linecap="round">
+            <path d="M260 172 q8 -4 16 0 t16 0 M330 186 q8 -4 16 0 t16 0"/>
+        </g>
+        <path d="M60 156 Q150 112 236 134 Q280 146 300 172 Q200 200 60 198Z" fill="{{ mid }}"/>
+        <g transform="translate(150 8) scale(.78)">
+        <g fill="{{ night ? 'rgb(210 225 235 / 55%)' : 'rgb(255 255 255 / 80%)' }}">
+            <rect x="60" y="124" width="16" height="13" rx="1"/><rect x="80" y="118" width="14" height="19" rx="1"/>
+            <rect x="100" y="126" width="18" height="12" rx="1"/><rect x="124" y="132" width="14" height="10" rx="1"/>
+        </g>
+        <path d="M80 118 a7 7 0 0 1 14 0z" fill="var(--ocean-2)"/>
+        {% if night %}<g fill="var(--yellow)"><rect x="66" y="128" width="3" height="4"/><rect x="85" y="124" width="3" height="4"/><rect x="108" y="130" width="3" height="3"/></g>{% endif %}
+        </g>
+        <g fill="{{ near }}">
+            <path d="M170 196 Q176 150 168 140" stroke="{{ near }}" stroke-width="3" fill="none"/>
+            <ellipse cx="164" cy="138" rx="14" ry="9"/><ellipse cx="178" cy="132" rx="12" ry="8"/>
+            <path d="M0 200 Q120 186 250 198 T400 198 V210 H0Z"/>
+        </g>
+    {% else %}
+        {# równiny: pagórki, okrągłe drzewa, rzeka #}
+        <path d="M0 150 Q80 124 170 142 T330 132 T400 140 V210 H0Z" fill="{{ far }}"/>
+        <path d="M0 172 Q100 146 210 166 T400 160 V210 H0Z" fill="{{ mid }}"/>
+        <path d="M250 210 C262 196 214 188 232 176 C246 168 290 166 282 160" stroke="rgb(110 172 201 / 55%)" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <g fill="{{ near }}">
+            <ellipse cx="54" cy="150" rx="12" ry="20"/><rect x="52" y="164" width="4" height="24"/>
+            <ellipse cx="80" cy="160" rx="9" ry="14"/><rect x="78" y="170" width="3" height="16"/>
+            <ellipse cx="340" cy="156" rx="10" ry="16"/><rect x="338" y="168" width="3" height="18"/>
+            <path d="M0 192 Q90 178 190 190 T400 184 V210 H0Z"/>
+        </g>
+    {% endif %}
+
+    {# ---------- opady, mgła, wiatr ---------- #}
+    {% if condition in ['rain', 'storm'] %}
+        <g class="fx-rain" stroke="rgb(200 228 245 / 60%)" stroke-width="1.6" stroke-linecap="round">
+            {% for i in 0..17 %}
+                <path class="fx-rain__d" style="--i: {{ i }}" d="M{{ 12 + i * 22 }} {{ 60 + (i * 37) % 40 }} l-4 10"/>
+            {% endfor %}
+        </g>
+    {% endif %}
+    {% if condition == 'storm' %}
+        <path class="fx-bolt" d="M190 60 l-14 30 h12 l-8 26 l24 -36 h-12 l8 -20z" fill="var(--yellow)"/>
+    {% endif %}
+    {% if condition == 'snow' %}
+        <g class="fx-snow" fill="#fff">
+            {% for i in 0..15 %}
+                <circle class="fx-snow__f" style="--i: {{ i }}" cx="{{ 14 + i * 25 }}" cy="{{ 50 + (i * 29) % 60 }}" r="{{ 1.4 + (i % 3) * 0.6 }}"/>
+            {% endfor %}
+        </g>
+    {% endif %}
+    {% if condition == 'fog' %}
+        <g class="fx-fog" stroke="rgb(255 255 255 / 28%)" stroke-width="10" stroke-linecap="round">
+            <path d="M-20 120 h220 M160 146 h260 M-10 172 h200"/>
+        </g>
+    {% endif %}
+    {% if condition == 'wind' %}
+        <g class="fx-wind" stroke="rgb(255 255 255 / 40%)" stroke-width="2" fill="none" stroke-linecap="round">
+            <path d="M20 90 h70 a8 8 0 1 0 -8 -8"/><path d="M60 112 h90"/><path d="M200 96 h60 a7 7 0 1 1 -7 7"/>
+        </g>
+    {% endif %}
+</svg>

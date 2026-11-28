@@ -7,6 +7,7 @@ Aplikacja pogodowa (Polska, Czechy, Grecja) tworzona w ramach projektu grupowego
 - **PHP 8.3 + FrankenPHP** (Docker)
 - **Symfony 7.4** (Twig, Stimulus + Turbo przez AssetMapper — bez Node.js)
 - **Doctrine ORM + PostgreSQL 16**
+- **Leaflet 1.9** (mapa, przez AssetMapper) + kafelki OpenStreetMap, granice krajów: Natural Earth (`public/data/borders.geojson`)
 
 ---
 
@@ -82,3 +83,23 @@ Trzymamy prosty przepływ bez zbędnej biurokracji:
    docker compose exec app php bin/console doctrine:migrations:migrate
    ```
 6. **Sekrety:** klucze API (np. `OWM_API_KEY`) trzymamy wyłącznie w `.env.local` (jest w `.gitignore`).
+
+---
+
+## Dane pogodowe: import, generator, czyszczenie (KAN-12)
+
+Serwis `scheduler` w `compose.yaml` sam odświeża dane **co 3 godziny** (00:05, 03:05, … UTC):
+1. import prognoz z OpenWeatherMap dla aktywnych stacji,
+2. jeśli import się nie uda (albo nie ma klucza `OWM_API_KEY`) — brakujące prognozy uzupełnia **generator losowej pogody** (dane oznaczone jako „generator”),
+3. usuwa prognozy starsze niż 3 dni.
+
+Logi harmonogramu: `docker compose logs -f scheduler`
+
+Ręcznie:
+
+| Cel | Komenda |
+|---|---|
+| Jeden cykl: import → generator → czyszczenie | `docker compose exec app php bin/console app:refresh-weather` |
+| Sam generator (uzupełnia braki) | `docker compose exec app php bin/console app:generate-forecasts` |
+| Usuń prognozy starsze niż 3 dni | `docker compose exec app php bin/console app:cleanup-forecasts` |
+| Utwórz konto administratora | `docker compose exec app php bin/console app:create-admin email@przyklad.pl` |

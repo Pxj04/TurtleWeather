@@ -1,9 +1,12 @@
+{% set locale = app.request.locale %}
 <!DOCTYPE html>
-<html lang="{{ app.request.locale }}">
+<html lang="{{ locale }}">
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}TurtleWeather{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#133E62">
+        <title>{% block title %}{{ 'app.title'|trans }}{% endblock %} · TurtleWeather</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221em%22 font-size=%22108%22>🐢</text></svg>">
         {% block stylesheets %}
         {% endblock %}
 
@@ -18,7 +21,75 @@
         <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
         {% endif %}
     </head>
-    <body>
-        {% block body %}{% endblock %}
+    <body class="{% block body_class %}layout-page{% endblock %}">
+        <a class="skip-link" href="#main">{{ 'a11y.skip_to_content'|trans }}</a>
+
+        {# ---------- Pasek górny: logo + wyszukiwarka (lewo), logowanie (prawo) ---------- #}
+        <header class="topbar">
+            <div class="topbar__left glass">
+                <a class="brand" href="{{ path('app_home') }}" aria-label="TurtleWeather">
+                    {% include 'components/_turtle.html.twig' with {size: 46} only %}
+                    <span class="brand__name"><b>Turtle</b>Weather</span>
+                </a>
+
+                {# Wyszukiwarka (WF-01..WF-04) — na stronach logowania/konta ukryta (blok nadpisany pustym) #}
+                {% block search %}
+                <form class="search" role="search" action="{{ path('app_search') }}" method="get"
+                      data-controller="search"
+                      data-search-suggest-url-value="{{ path('app_search_suggest') }}"
+                      data-search-home-url-value="{{ path('app_home') }}"
+                      data-search-empty-text-value="{{ 'search.not_found'|trans }}"
+                      data-action="keydown->search#keydown submit->search#submit">
+                    <label class="visually-hidden" for="city-search">{{ 'search.label'|trans }}</label>
+                    <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                    <input id="city-search" class="search__input" type="search" name="q"
+                           value="{{ app.request.query.get('q') }}"
+                           placeholder="{{ 'search.placeholder'|trans }}" autocomplete="off"
+                           role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-suggestions"
+                           data-search-target="input"
+                           data-action="input->search#input focus->search#input blur->search#blur">
+                    <ul id="city-suggestions" class="suggestions glass" role="listbox" hidden data-search-target="list"></ul>
+                </form>
+                {% endblock %}
+            </div>
+
+            <div class="topbar__right">
+                {# Przełącznik języka (SRS 7) — zostaje na tej samej stronie, z tymi samymi parametrami (np. ?city=) #}
+                {% set route = app.request.attributes.get('_route') %}
+                {% set route = route in [null, 'app_root'] ? 'app_home' : route %}
+                {% set params = app.request.attributes.get('_route_params')|default({})|merge(app.request.query.all) %}
+                <nav class="lang glass" aria-label="{{ 'lang.label'|trans }}">
+                    {% for code in ['pl', 'en'] %}
+                        <a class="lang__link" href="{{ path(route, params|merge({_locale: code})) }}" hreflang="{{ code }}" lang="{{ code }}"
+                           {% if code == locale %}aria-current="true"{% endif %}>{{ code|upper }}</a>
+                    {% endfor %}
+                </nav>
+
+                {# Logowanie / konto (KAN-18) #}
+                {% if app.user %}
+                    <a class="login glass" href="{{ path('app_account') }}" title="{{ 'account.title'|trans }}">
+                        <span class="login__avatar" aria-hidden="true">{{ app.user.name|first|upper }}</span>
+                        <span>{{ app.user.name }}</span>
+                    </a>
+                {% else %}
+                    <a class="login glass" href="{{ path('app_login') }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+                        <span>{{ 'auth.login'|trans }}</span>
+                    </a>
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="flashes">
+            {% for type, messages in app.flashes(['success', 'error']) %}
+                {% for message in messages %}
+                    <div class="alert alert--{{ type }}" role="{{ type == 'error' ? 'alert' : 'status' }}">{{ message|trans }}</div>
+                {% endfor %}
+            {% endfor %}
+        </div>
+
+        <main id="main" class="site-main">
+            {% block body %}{% endblock %}
+        </main>
     </body>
 </html>

@@ -13,4 +13,23 @@ enum WeatherCondition: string
     case STORM = 'storm';
     case FOG = 'fog';
     case WIND = 'wind';
+
+    public function emoji(): string
+    {
+        return match ($this) {
+            self::CLEAR => '☀️',
+            self::CLOUDS => '☁️',
+            self::RAIN => '🌧️',
+            self::SNOW => '🌨️',
+            self::STORM => '⛈️',
+            self::FOG => '🌫️',
+            self::WIND => '💨',
+        };
+    }
+
+    /** Klucz tłumaczenia (opisy pogody tłumaczymy sami — SRS 7). */
+    public function translationKey(): string
+    {
+        return 'weather.condition.'.$this->value;
+    }
 }

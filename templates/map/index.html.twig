@@ -1,0 +1,173 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'map.title'|trans }}{% endblock %}
+{% block body_class %}layout-map{% endblock %}
+
+{% set icons = {
+    temp: '<path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0Z"/><path d="M12 9v7"/>',
+    rain: '<path d="M7 15a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 7.5h.5a3.5 3.5 0 0 1 0 7"/><path d="m9 18-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>',
+    wind: '<path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 15h15a3 3 0 1 1-3 3"/><path d="M3 12h7"/>',
+    warnings: '<path d="M12 4 2.5 20h19Z"/><path d="M12 10v4.5M12 17.5v.01"/>',
+    stations: '<circle cx="12" cy="11" r="2"/><path d="M8.5 7.5a5 5 0 0 0 0 7M15.5 7.5a5 5 0 0 1 0 7M5.7 4.7a9 9 0 0 0 0 12.6M18.3 4.7a9 9 0 0 1 0 12.6M12 13v8"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/>',
+    chevron: '<path d="m6 9 6 6 6-6"/>',
+    areas: '<path d="M4 4h16v16H4z"/><path d="M4 11l6-2 4 5 6-3M10 9V4M14 14l-2 6"/>',
+} %}
+
+{% macro icon(paths, class = 'icon') %}<svg class="{{ class }}" viewBox="0 0 24 24" aria-hidden="true">{{ paths|raw }}</svg>{% endmacro %}
+
+{% block body %}
+    {% import _self as ui %}
+    {% set locale = app.request.locale %}
+    {% set i18n = {
+        conditions: {
+            clear: 'weather.condition.clear'|trans, clouds: 'weather.condition.clouds'|trans, rain: 'weather.condition.rain'|trans,
+            snow: 'weather.condition.snow'|trans, storm: 'weather.condition.storm'|trans, fog: 'weather.condition.fog'|trans,
+            wind: 'weather.condition.wind'|trans,
+        },
+        sources: {api: 'source.api'|trans, generated: 'source.generated'|trans, manual: 'source.manual'|trans},
+        outside: 'map.outside'|trans,
+        outsideText: 'map.outside_text'|trans,
+        noData: 'city.no_forecast'|trans,
+        feelsLike: 'city.feels_like'|trans,
+        wind: 'weather.wind'|trans,
+        precipitation: 'weather.precipitation'|trans,
+        humidity: 'weather.humidity'|trans,
+        pressure: 'weather.pressure'|trans,
+        stations: 'map.from_stations'|trans,
+        source: 'city.source'|trans,
+        play: 'map.play'|trans,
+        pause: 'map.pause'|trans,
+        noWarnings: 'map.no_warnings'|trans,
+        warningLevel: 'warning.level'|trans,
+        loadError: 'map.load_error'|trans,
+        disclaimer: 'map.disclaimer'|trans,
+        legendValue: {temp: 'map.legend_value.temp'|trans, rain: 'map.legend_value.rain'|trans, wind: 'map.legend_value.wind'|trans},
+        countries: {PL: 'country.PL'|trans, CZ: 'country.CZ'|trans, GR: 'country.GR'|trans},
+        warn: {header: 'warn.header'|trans, level: 'warn.level'|trans, active: 'warn.active'|trans, upcoming: 'warn.upcoming'|trans, from: 'warn.from'|trans, until: 'warn.until'|trans, content: 'warn.content'|trans},
+    } %}
+
+    <div class="map-app" data-controller="map"
+         data-map-data-url-value="{{ path('app_map_data') }}"
+         data-map-borders-url-value="/data/borders.geojson"
+         data-map-regions-url-value="/data/regions.geojson"
+         data-map-panel-url-value="{{ path('app_city_panel', {id: 0})|replace({'/0/': '/__ID__/'}) }}"
+         data-map-locale-value="{{ locale }}"
+         data-map-city-value="{{ city ? city.id : 0 }}"
+         {% if city %}data-map-city-lat-value="{{ city.latitude }}" data-map-city-lng-value="{{ city.longitude }}" data-map-city-country-value="{{ city.country.value }}"{% endif %}
+         data-map-i18n-value="{{ i18n|json_encode }}"
+         data-action="city:select@window->map#selectCity keydown.esc@window->map#closeMenus click@window->map#outsideClick">
+
+        <h1 class="visually-hidden">{{ 'map.title'|trans }}</h1>
+
+        {# ---------- Mapa (Leaflet + OpenStreetMap) ---------- #}
+        <div class="map-app__map" data-map-target="map" role="application" aria-label="{{ 'map.title'|trans }}"></div>
+
+        {# ---------- Wybór kraju ---------- #}
+        <div class="country" data-map-target="countryBox">
+            <button type="button" class="country__btn glass" data-action="map#toggleCountryMenu"
+                    aria-haspopup="true" aria-expanded="false" aria-controls="country-menu" data-map-target="countryToggle">
+                {{ ui.icon(icons.globe) }}
+                <span data-map-target="countryLabel">{{ 'country.PL'|trans }}</span>
+                {{ ui.icon(icons.chevron, 'icon icon--chevron') }}
+            </button>
+            <ul id="country-menu" class="country__menu glass" role="menu" data-map-target="countryMenu" hidden>
+                {% for code in ['PL', 'CZ', 'GR'] %}
+                    <li role="none">
+                        <button type="button" role="menuitemradio" class="country__option" aria-checked="false"
+                                data-map-target="countryOption" data-country="{{ code }}"
+                                data-action="map#flyToCountry" data-map-country-param="{{ code }}">{{ ('country.' ~ code)|trans }}</button>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        {# ---------- Panel warstw (prawa strona) ---------- #}
+        <aside class="layers glass" data-map-target="layers" aria-label="{{ 'map.layers'|trans }}">
+            <button type="button" class="layers__head" data-action="map#toggleLayers" aria-expanded="true" data-map-target="layersToggle">
+                <span>{{ 'map.layers'|trans }}</span>
+                {{ ui.icon(icons.chevron, 'icon icon--chevron') }}
+            </button>
+
+            <ul class="layers__list">
+                {% for key in ['temp', 'rain', 'wind'] %}
+                    <li class="layer{{ key == 'temp' ? ' is-active is-open' : '' }}" data-map-target="layerItem" data-layer="{{ key }}">
+                        <button type="button" class="layer__btn" data-action="map#selectLayer" data-map-layer-param="{{ key }}"
+                                aria-expanded="{{ key == 'temp' ? 'true' : 'false' }}" aria-controls="layer-{{ key }}">
+                            {{ ui.icon(icons[key]) }}
+                            <span class="layer__name">{{ ('map.layer.' ~ key)|trans }}</span>
+                            {{ ui.icon(icons.chevron, 'icon icon--chevron') }}
+                        </button>
+                        <div class="layer__details" id="layer-{{ key }}">
+                            <div class="layer__inner">
+                                <span class="legend__bar" data-legend-bar></span>
+                                <span class="legend__labels"><span data-legend-min></span><span data-legend-mid></span><span data-legend-max></span></span>
+                                <p class="layer__desc">{{ ('map.layer_desc.' ~ key)|trans }}</p>
+                            </div>
+                        </div>
+                    </li>
+                {% endfor %}
+                <li class="layer" data-map-target="layerItem" data-layer="warnings">
+                    <button type="button" class="layer__btn" data-action="map#selectLayer" data-map-layer-param="warnings"
+                            aria-expanded="false" aria-controls="layer-warnings">
+                        {{ ui.icon(icons.warnings) }}
+                        <span class="layer__name">{{ 'map.warnings'|trans }}</span>
+                        <span class="layer__badge" data-map-target="warningsBadge" hidden></span>
+                        {{ ui.icon(icons.chevron, 'icon icon--chevron') }}
+                    </button>
+                    <div class="layer__details" id="layer-warnings">
+                        <div class="layer__inner">
+                            <ul class="warning-list" data-map-target="warnings"><li>…</li></ul>
+                        </div>
+                    </div>
+                </li>
+                <li class="layer layer--switch">
+                    <label class="layer__btn">
+                        {{ ui.icon(icons.stations) }}
+                        <span class="layer__name">{{ 'map.show_stations'|trans }}</span>
+                        <input type="checkbox" class="switch" checked data-action="map#toggleStations">
+                    </label>
+                </li>
+                {# WF-13: obszary należące do każdej stacji (mozaika) zamiast płynnego gradientu #}
+                <li class="layer layer--switch">
+                    <label class="layer__btn" title="{{ 'map.areas_hint'|trans }}">
+                        {{ ui.icon(icons.areas) }}
+                        <span class="layer__name">{{ 'map.show_areas'|trans }}</span>
+                        <input type="checkbox" class="switch" data-action="map#toggleAreas">
+                    </label>
+                </li>
+            </ul>
+        </aside>
+
+        {# ---------- Okienko z pogodą miejscowości (otwiera się po wyszukaniu) ---------- #}
+        <aside class="city-panel glass" data-map-target="cityPanel" {% if not city %}hidden{% endif %} aria-label="{{ 'city.panel_label'|trans }}">
+            <button type="button" class="city-panel__close" data-action="map#closeCity" aria-label="{{ 'city.close'|trans }}">✕</button>
+            <turbo-frame id="city-panel" data-map-target="frame" {% if city %}src="{{ path('app_city_panel', {id: city.id}) }}"{% endif %}>
+                <div class="city-panel__loading">{% include 'components/_turtle.html.twig' with {size: 80} only %}<p>{{ 'city.loading'|trans }}</p></div>
+            </turbo-frame>
+        </aside>
+
+        {# ---------- Suwak czasu (WF-14) ---------- #}
+        <div class="timebar">
+            <div class="timebar__controls">
+                <button type="button" class="timebar__btn" data-action="map#prevStep" aria-label="{{ 'map.prev'|trans }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+                </button>
+                <button type="button" class="timebar__btn timebar__btn--play" data-map-target="playButton" data-action="map#togglePlay" aria-label="{{ 'map.play'|trans }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" data-map-target="playIcon"><path d="M8 5v14l11-7Z"/></svg>
+                </button>
+                <button type="button" class="timebar__btn" data-action="map#nextStep" aria-label="{{ 'map.next'|trans }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                </button>
+            </div>
+            <div class="timebar__track" data-map-target="track">
+                <div class="timebar__bubble" data-map-target="bubble" aria-hidden="true"></div>
+                <input type="range" class="timebar__range" min="0" max="0" value="0" step="1"
+                       data-map-target="slider" data-action="input->map#changeStep"
+                       aria-label="{{ 'map.time'|trans }}">
+                <div class="timebar__ticks" data-map-target="ticks" aria-hidden="true"></div>
+            </div>
+        </div>
+        <div class="map-app__status glass" data-map-target="status" role="status" hidden></div>
+    </div>
+{% endblock %}

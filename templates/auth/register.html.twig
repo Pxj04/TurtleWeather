@@ -1,0 +1,28 @@
+{% extends 'auth/_layout.html.twig' %}
+
+{% form_theme form 'form/_glass_theme.html.twig' %}
+
+{% block title %}{{ 'auth.register'|trans }}{% endblock %}
+
+{% block card %}
+    <div class="auth__mascot">
+        {% include 'components/turtle/_mascot.html.twig' with {condition: 'clear', temp: 20, size: 120} only %}
+    </div>
+    <h1 class="auth__title">{{ 'auth.register_title'|trans }}</h1>
+    <p class="auth__lead">{{ 'auth.register_lead'|trans }}</p>
+
+    <nav class="auth__tabs" aria-label="{{ 'auth.tabs'|trans }}">
+        <a class="auth__tab" href="{{ path('app_login') }}">{{ 'auth.login'|trans }}</a>
+        <a class="auth__tab" href="{{ path('app_register') }}" aria-current="page">{{ 'auth.register'|trans }}</a>
+    </nav>
+
+    {{ form_start(form, {attr: {class: 'auth__form', novalidate: 'novalidate'}}) }}
+        {{ form_row(form.email) }}
+        {{ form_row(form.name) }}
+        {{ form_row(form.plainPassword) }}
+        <button type="submit" class="auth__submit">{{ 'auth.register_submit'|trans }}</button>
+    {{ form_end(form) }}
+
+    <p class="auth__alt">{{ 'auth.have_account'|trans }} <a href="{{ path('app_login') }}">{{ 'auth.login_link'|trans }}</a></p>
+    <a class="auth__back" href="{{ path('app_home') }}">← {{ 'auth.back_to_map'|trans }}</a>
+{% endblock %}

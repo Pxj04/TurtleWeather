@@ -1,0 +1,18 @@
+{#
+    Wspólny układ stron logowania / rejestracji / konta: tło z krajobrazem + szklana karta na środku.
+#}
+{% extends 'base.html.twig' %}
+
+{% block body_class %}layout-auth{% endblock %}
+{% block search %}{% endblock %}
+
+{% block body %}
+    <div class="auth">
+        <div class="auth__bg" aria-hidden="true">
+            {% include 'components/_scene.html.twig' with {scene: 'plains', condition: 'clouds', night: false} only %}
+        </div>
+        <section class="auth__card glass{% block card_class %}{% endblock %}">
+            {% block card %}{% endblock %}
+        </section>
+    </div>
+{% endblock %}

@@ -1,5 +1,198 @@
 app:
     title: TurtleWeather
     subtitle: Aplikacja pogodowa w motywie żółwia
-    db_ok: OK
-    db_error: Brak połączenia
+
+a11y:
+    skip_to_content: Przejdź do treści
+
+nav:
+    account: Konto
+
+search:
+    label: Wyszukaj miejscowość
+    placeholder: Szukaj miejscowości…
+    not_found: Nie ma takiej miejscowości.
+
+lang:
+    label: Język
+
+turtle:
+    alt: Żółw TurtleWeather
+
+country:
+    PL: Polska
+    CZ: Czechy
+    GR: Grecja
+
+weekday:
+    1: Pon
+    2: Wt
+    3: Śr
+    4: Czw
+    5: Pt
+    6: Sob
+    7: Niedz
+
+weather:
+    wind: Wiatr
+    precipitation: Opady
+    humidity: Wilgotność
+    pressure: Ciśnienie
+    condition:
+        clear: Bezchmurnie
+        clouds: Pochmurno
+        rain: Deszcz
+        snow: Śnieg
+        storm: Burza
+        fog: Mgła
+        wind: Silny wiatr
+
+source:
+    api: OpenWeatherMap
+    generated: generator (dane losowe)
+    manual: administrator
+
+map:
+    title: Mapa pogody
+    countries: Wybór kraju
+    layers: Warstwy
+    layer:
+        temp: Temperatura
+        rain: Opady
+        wind: Wiatr
+    show_stations: Pokaż stacje
+    show_areas: Obszary stacji
+    areas_hint: Każdy obszar ma kolor najbliższej stacji pomiarowej
+    warnings: Ostrzeżenia
+    no_warnings: Brak aktywnych ostrzeżeń
+    hint: Kliknij w dowolne miejsce mapy, żeby zobaczyć pogodę w tym punkcie.
+    time: Godzina prognozy
+    play: Odtwarzaj
+    pause: Pauza
+    point_title: Pogoda w punkcie
+    outside: Poza obszarem obsługi
+    outside_text: Mamy prognozy tylko dla Polski, Czech i Grecji.
+    from_stations: Policzono z
+    load_error: Nie udało się wczytać danych mapy. Odśwież stronę.
+    disclaimer: Prognozy orientacyjne — w razie zagrożenia korzystaj z komunikatów IMGW
+    legend: Legenda
+    legend_station: stacja pomiarowa
+    legend_generated: dane z generatora
+    legend_value:
+        temp: temperatura w °C
+        rain: opady w mm / 3 h
+        wind: wiatr w km/h
+    prev: Poprzednia godzina
+    next: Następna godzina
+    layer_desc:
+        temp: Temperatura powietrza na wysokości 2 m.
+        rain: Suma opadów (deszcz + śnieg) w ciągu 3 godzin.
+        wind: Średnia prędkość wiatru.
+
+city:
+    panel_label: Pogoda w miejscowości
+    close: Zamknij
+    loading: Żółw liczy prognozę…
+    no_forecast: Brak aktualnej prognozy
+    no_stations: W promieniu 150 km nie ma aktywnej stacji pomiarowej.
+    feels_like: Odczuwalna
+    now: Teraz
+    today: Dziś
+    mode_3h: Co 3 h
+    mode_daily: Dzienna
+    origin_title: Pogoda ze stacji pomiarowych
+    rain_24h: Opady (24 h)
+    source: Źródło danych
+
+warning:
+    level: Ostrzeżenie %level%. stopnia
+    until: do
+
+footer:
+    disclaimer: Prognozy mają charakter orientacyjny. W razie zagrożenia korzystaj z oficjalnych komunikatów (np. IMGW).
+    sources: Źródła danych
+    project: projekt grupowy ZUT
+
+gauge:
+    wind: { 0: cisza, 1: słaby, 2: umiarkowany, 3: silny }
+    rain: { 0: sucho, 1: słabe, 2: umiarkowane, 3: ulewa }
+    hum: { 0: sucho, 1: komfortowo, 2: wilgotno }
+    press: { 0: niskie, 1: w normie, 2: wysokie }
+
+warn:
+    header: Ostrzeżenie
+    level: "%level%. stopień"
+    active: Trwa
+    upcoming: Zaplanowane
+    from: od
+    until: do
+    content: Treść ostrzeżenia
+auth:
+    login: Zaloguj się
+    logout: Wyloguj się
+    register: Załóż konto
+    tabs: Logowanie i rejestracja
+    login_title: Witaj z powrotem!
+    login_lead: Zaloguj się, żeby mieć ulubione miejscowości, własnego żółwia i alerty.
+    register_title: Dołącz do żółwi
+    register_lead: Konto jest darmowe. Pogodę sprawdzisz też bez logowania.
+    register_submit: Załóż konto
+    remember: Zapamiętaj mnie
+    no_account: Nie masz konta?
+    register_link: Zarejestruj się
+    have_account: Masz już konto?
+    login_link: Zaloguj się
+    back_to_map: Wróć do mapy
+    field:
+        email: E-mail
+        name: Nazwa
+        password: Hasło
+        password_repeat: Powtórz hasło
+    placeholder:
+        email: np. ola@example.com
+        name: np. Ola
+    help:
+        password: Co najmniej 8 znaków.
+    error:
+        invalid: Nieprawidłowy e-mail lub hasło.
+        throttled: Za dużo nieudanych prób logowania. Spróbuj ponownie za kilka minut.
+        blocked: To konto zostało zablokowane przez administratora.
+    flash:
+        registered: Konto założone — witaj w TurtleWeather!
+
+account:
+    title: Moje konto
+    since: Konto od
+    admin: administrator
+    change_password: Zmiana hasła
+    save_password: Zmień hasło
+    delete_title: Usuń konto
+    delete_text: Usunięcie konta jest nieodwracalne. Stracisz ulubione miejscowości i ustawienia.
+    delete_confirm: Na pewno usunąć konto? Tej operacji nie można cofnąć.
+    delete_submit: Usuń konto na zawsze
+    field:
+        current_password: Obecne hasło
+        new_password: Nowe hasło
+        confirm_password: Potwierdź hasłem
+    error:
+        csrf: Sesja wygasła — spróbuj ponownie.
+        delete_password: Nieprawidłowe hasło — konto nie zostało usunięte.
+    flash:
+        password_changed: Hasło zostało zmienione.
+        deleted: Konto zostało usunięte.
+
+tip:
+    storm: Burza! Schowaj się jak ja w skorupie i zostań w domu.
+    snow: Czapka, szalik i powolne kroki — ślisko!
+    rain: Weź parasol, skorupa nie wystarczy.
+    heavy_rain: Ulewa! Parasol i kalosze obowiązkowe.
+    frost: Siarczysty mróz — ubierz się na cebulkę.
+    cold: Zimno! Ciepła kurtka i rękawiczki.
+    heat: Upał! Pij dużo wody i szukaj cienia.
+    wind: Mocno wieje — trzymaj czapkę i uważaj na parasol.
+    fog: Mgła — na drodze zwolnij i bądź widoczny.
+    night: Spokojnej nocy, żółwie już śpią.
+    sunny_warm: Idealny dzień na wygrzewanie skorupy!
+    sunny: Słonecznie — dobry dzień na spacer.
+    cloudy_cool: Pochmurno i chłodno — przyda się kurtka.
+    cloudy: Pochmurno, ale sucho — bez parasola dasz radę.

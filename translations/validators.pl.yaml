@@ -1,0 +1,14 @@
+auth:
+    error:
+        email_blank: Podaj adres e-mail.
+        email_invalid: To nie wygląda na poprawny adres e-mail.
+        email_taken: Konto z tym adresem e-mail już istnieje.
+        name_blank: Podaj nazwę.
+        name_short: Nazwa musi mieć co najmniej 2 znaki.
+        name_long: Nazwa może mieć najwyżej 80 znaków.
+        password_blank: Podaj hasło.
+        password_short: Hasło musi mieć co najmniej 8 znaków.
+        password_mismatch: Hasła nie są takie same.
+account:
+    error:
+        current_password: Obecne hasło jest nieprawidłowe.

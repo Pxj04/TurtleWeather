@@ -1,0 +1,150 @@
+{#
+    Okienko z pogodą miejscowości (SRS 3.2). Ładowane do <turbo-frame id="city-panel"> na mapie.
+    Czas w bazie jest w UTC, tu pokazujemy czas lokalny miejscowości (SRS 1.2, 7).
+#}
+{% set locale = app.request.locale %}
+{% set date_fmt = locale == 'pl' ? 'd.m' : 'd/m' %}
+<turbo-frame id="city-panel">
+    {% import 'components/turtle/_gauges.html.twig' as tg %}
+    {% set cond = current ? current.condition.value : 'clouds' %}
+    <article class="city" data-city-id="{{ city.id }}" data-city-lat="{{ city.latitude }}" data-city-lng="{{ city.longitude }}">
+        {# ---------- Nagłówek z tłem: krajobraz wg miejsca + pogoda + pora dnia ---------- #}
+        <section class="hero hero--{{ cond }}{{ night ? ' hero--night' : '' }}">
+            {% include 'components/_scene.html.twig' with {scene: scene, condition: cond, night: night} only %}
+            <div class="hero__content">
+                <h2 class="city__name">{{ city.name(locale) }}</h2>
+                <p class="city__where">{{ city.country.label(locale) }}</p>
+
+                {% if current %}
+                    {# Aktualna pogoda (WF-05): temperatura po lewej, żółw po prawej #}
+                    <div class="now">
+                        <div class="now__main">
+                            <div class="now__temp">{{ current.temperature|round }}°</div>
+                            <div class="now__cond">{{ current.condition.translationKey|trans }}</div>
+                            <div class="now__feels">{{ 'city.feels_like'|trans }} {{ current.feelsLike|round }}°</div>
+                        </div>
+                        <div class="now__turtle">
+                            {% include "components/turtle/_mascot.html.twig" with {condition: cond, temp: current.temperature, night: night, size: 150} only %}
+                        </div>
+                    </div>
+                    {# Porada żółwia (WF-17) — dymek pod żółwiem #}
+                    {% if tip %}<p class="tip">{{ tip|trans }}</p>{% endif %}
+                {% endif %}
+            </div>
+        </section>
+
+        {% if current is null %}
+            {# WF-09 #}
+            <div class="city__empty">
+                <p><strong>{{ 'city.no_forecast'|trans }}</strong></p>
+                {% if nearest is empty %}<p class="muted">{{ 'city.no_stations'|trans }}</p>{% endif %}
+            </div>
+        {% else %}
+
+            {% for w in warnings %}
+                <div class="warning warning--l{{ w.level }}" role="alert">
+                    <span class="warning__level">{{ 'warning.level'|trans({'%level%': w.level}) }}</span>
+                    <strong class="warning__title">{{ w.title(locale) }}</strong>
+                    <span class="warning__time">{{ 'warn.active'|trans }} {{ 'warn.until'|trans }}: {{ w.endsAt|date('d.m, H:i', timezone) }}</span>
+                    {% set desc = w.description(locale)|replace({'[PRZYKŁAD] ': '', '[SAMPLE] ': ''}) %}
+                    {% if desc %}<p>{{ desc }}</p>{% endif %}
+                </div>
+            {% endfor %}
+
+            {# ---------- Żółwiki zamiast zwykłych wykresów (animacje w CSS) ---------- #}
+            {% set rain_sum = steps|slice(0, 8)|reduce((acc, s) => acc + s.precipitation, 0) %}
+            {% set wind_tier = current.windSpeed < 6 ? 0 : (current.windSpeed < 20 ? 1 : (current.windSpeed < 40 ? 2 : 3)) %}
+            {% set rain_tier = rain_sum <= 0 ? 0 : (rain_sum < 3 ? 1 : (rain_sum < 10 ? 2 : 3)) %}
+            {% set hum_tier = current.humidity < 35 ? 0 : (current.humidity < 70 ? 1 : 2) %}
+            {% set press_tier = current.pressure < 1000 ? 0 : (current.pressure <= 1025 ? 1 : 2) %}
+            <div class="gauges">
+                <figure class="gauge">
+                    {{ tg.wind(current.windSpeed) }}
+                    <div class="gauge__value">{{ current.windSpeed|round }}<small> km/h</small></div>
+                    <figcaption>{{ 'weather.wind'|trans }} · <span>{{ ('gauge.wind.' ~ wind_tier)|trans }}</span></figcaption>
+                </figure>
+                <figure class="gauge">
+                    {{ tg.rain(rain_sum, current.precipitation) }}
+                    <div class="gauge__value">{{ rain_sum|number_format(1, ',') }}<small> mm</small></div>
+                    <figcaption>{{ 'city.rain_24h'|trans }} · <span>{{ ('gauge.rain.' ~ rain_tier)|trans }}</span></figcaption>
+                </figure>
+                <figure class="gauge">
+                    {{ tg.humidity(current.humidity) }}
+                    <div class="gauge__value">{{ current.humidity }}<small>%</small></div>
+                    <figcaption>{{ 'weather.humidity'|trans }} · <span>{{ ('gauge.hum.' ~ hum_tier)|trans }}</span></figcaption>
+                </figure>
+                <figure class="gauge">
+                    {{ tg.pressure(current.pressure) }}
+                    <div class="gauge__value">{{ current.pressure }}<small> hPa</small></div>
+                    <figcaption>{{ 'weather.pressure'|trans }} · <span>{{ ('gauge.press.' ~ press_tier)|trans }}</span></figcaption>
+                </figure>
+            </div>
+
+            {# ---------- Przełącznik co 3 h / dzienna (WF-06) — bez JS, na radio + CSS ---------- #}
+            <div class="fc">
+                <input class="fc__radio" type="radio" name="fc-mode-{{ city.id }}" id="fc-3h-{{ city.id }}" checked>
+                <input class="fc__radio" type="radio" name="fc-mode-{{ city.id }}" id="fc-day-{{ city.id }}">
+                <div class="seg" role="presentation">
+                    <label class="seg__btn seg__btn--3h" for="fc-3h-{{ city.id }}">{{ 'city.mode_3h'|trans }}</label>
+                    <label class="seg__btn seg__btn--day" for="fc-day-{{ city.id }}">{{ 'city.mode_daily'|trans }}</label>
+                </div>
+
+                <ol class="hours" aria-label="{{ 'city.mode_3h'|trans }}">
+                    {% for s in steps %}
+                        {% set new_day = not loop.first and s.at|date('G', timezone) < 3 %}
+                        <li class="hour{% if loop.first %} hour--now{% endif %}{% if new_day %} hour--newday{% endif %}">
+                            <span class="hour__temp">{{ s.temperature|round }}°</span>
+                            <span class="hour__icon" title="{{ s.condition.translationKey|trans }}">{{ s.condition.emoji }}</span>
+                            <span class="hour__rain">{{ s.precipitation > 0 ? s.precipitation|number_format(1, ',') ~ ' mm' : '' }}</span>
+                            <span class="hour__time">{{ loop.first ? 'city.now'|trans : s.at|date('H:i', timezone) }}</span>
+                            <span class="hour__day">{{ new_day ? ('weekday.' ~ s.at|date('N', timezone))|trans : '' }}</span>
+                        </li>
+                    {% endfor %}
+                </ol>
+
+                <div class="days">
+                    {% set t_min = min(days|map(d => d.min)) %}
+                    {% set t_max = max(days|map(d => d.max)) %}
+                    {% set span = max(t_max - t_min, 1) %}
+                    {% for d in days %}
+                        <div class="day">
+                            <span class="day__name">{{ loop.first ? 'city.today'|trans : ('weekday.' ~ d.date|date('N', timezone))|trans }}</span>
+                            <span class="day__icon" title="{{ d.condition.translationKey|trans }}">
+                                {{ d.condition.emoji }}
+                                {% if d.precipitation > 0 %}<small>{{ d.precipitation|number_format(1, ',') }} mm</small>{% endif %}
+                            </span>
+                            <span class="day__min">{{ d.min|round }}°</span>
+                            <span class="day__bar">
+                                <i class="day__cover day__cover--l" style="width: {{ ((d.min - t_min) / span * 100)|round(1) }}%"></i>
+                                <i class="day__cover day__cover--r" style="width: {{ ((t_max - d.max) / span * 100)|round(1) }}%"></i>
+                                {% if loop.first %}<b class="day__dot" style="left: {{ ((current.temperature - t_min) / span * 100)|round(1) }}%"></b>{% endif %}
+                            </span>
+                            <span class="day__max">{{ d.max|round }}°</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {# ---------- Z jakiej stacji (WF-08) ---------- #}
+            <section class="origin">
+                <h3 class="origin__title">{{ 'city.origin_title'|trans }}</h3>
+                <ul class="origin__list">
+                    {% for n in nearest %}
+                        <li>
+                            <span class="origin__name">{{ n.station.name }}</span>
+                            <span class="origin__meta">{{ n.distanceKm|round }} km</span>
+                            <span class="origin__weight"><i style="width: {{ (n.weight * 100)|round }}%"></i></span>
+                            <span class="origin__meta">{{ (n.weight * 100)|round }}%</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            {# Źródło danych na samym dole (WF-08, WNF-12) #}
+            <footer class="city__source">
+                {{ 'city.source'|trans }}:
+                {% for src in sources %}<span class="src src--{{ src }}">{{ ('source.' ~ src)|trans }}</span>{% endfor %}
+            </footer>
+        {% endif %}
+    </article>
+</turbo-frame>
