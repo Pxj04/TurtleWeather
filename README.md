@@ -25,9 +25,11 @@ docker compose up -d --build
 # 3. Zainstaluj zależności PHP i AssetMapper
 docker compose exec app composer install
 
-# 4. Uruchom migracje i zaimportuj miasta + stacje (+ prognozy, jeśli masz OWM_API_KEY)
+# 4. Uruchom migracje i zaimportuj miasta + stacje
 docker compose exec app php bin/console doctrine:migrations:migrate
 docker compose exec app php bin/console app:import-locations
+
+# 5. (Opcjonalnie, po wpisaniu OWM_API_KEY w .env.local) pobierz prognozy
 docker compose exec app php bin/console app:import-forecasts
 ```
 

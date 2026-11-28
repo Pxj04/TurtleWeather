@@ -29,7 +29,7 @@ final class ImportForecastsCommand extends Command
     protected function configure(): void
     {
         $this
-            ->addOption('station', null, InputOption::VALUE_REQUIRED, 'Kod pojedynczej stacji do zaimportowania (np. PL-WAW)')
+            ->addOption('station', null, InputOption::VALUE_REQUIRED, 'Kod pojedynczej aktywnej stacji do zaimportowania (np. PL-WAW)')
             ->addOption('limit', null, InputOption::VALUE_REQUIRED, 'Maksymalna liczba aktywnych stacji do pobrania');
     }
 
@@ -46,6 +46,12 @@ final class ImportForecastsCommand extends Command
         $stationCode = $input->getOption('station');
         $rawLimit = $input->getOption('limit');
 
+        if ($stationCode !== null && $rawLimit !== null) {
+            $io->error('Nie łącz opcji --station i --limit.');
+
+            return Command::INVALID;
+        }
+
         if ($stationCode !== null) {
             $station = $this->stationRepository->findOneBy(['code' => strtoupper(trim((string) $stationCode))]);
             if ($station === null) {
@@ -53,16 +59,27 @@ final class ImportForecastsCommand extends Command
 
                 return Command::INVALID;
             }
+            if (!$station->isActive()) {
+                $io->error(sprintf('Stacja "%s" jest nieaktywna.', $station->getCode()));
+
+                return Command::INVALID;
+            }
             $stations = [$station];
         } else {
-            $stations = $this->stationRepository->findAllActive();
+            $limit = null;
             if ($rawLimit !== null) {
-                if (!ctype_digit((string) $rawLimit) || (int) $rawLimit < 1) {
+                $validated = filter_var((string) $rawLimit, \FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+                if ($validated === false) {
                     $io->error('Opcja --limit musi być dodatnią liczbą całkowitą.');
 
                     return Command::INVALID;
                 }
-                $stations = \array_slice($stations, 0, (int) $rawLimit);
+                $limit = $validated;
+            }
+
+            $stations = $this->stationRepository->findAllActive();
+            if ($limit !== null) {
+                $stations = \array_slice($stations, 0, $limit);
             }
         }
 
@@ -88,7 +105,7 @@ final class ImportForecastsCommand extends Command
             $summary['skippedLocked'],
         );
 
-        if ($summary['stationsOk'] === 0 && $summary['stationsFailed'] > 0) {
+        if ($summary['stationsFailed'] > 0) {
             $io->error($message);
 
             return Command::FAILURE;

@@ -64,9 +64,18 @@ final class OpenWeatherImportService
                 $summary['created'] += $stats['created'];
                 $summary['updated'] += $stats['updated'];
                 $summary['skippedLocked'] += $stats['skippedLocked'];
-            } catch (\Throwable $e) {
+            } catch (\RuntimeException $e) {
                 ++$summary['stationsFailed'];
                 $summary['errors'][] = sprintf('%s (%s): %s', $station->getCode(), $station->getName(), $this->redactApiKey($e->getMessage()));
+
+                // Błąd autoryzacji (401) lub limitu zapytań (429) dotyczy całego konta – przerywamy od razu.
+                if (\in_array($e->getCode(), [401, 429], true)) {
+                    break;
+                }
+            } catch (\Throwable $e) {
+                ++$summary['stationsFailed'];
+                $summary['errors'][] = sprintf('%s (%s): błąd zapisu do bazy: %s', $station->getCode(), $station->getName(), $e->getMessage());
+                break;
             }
         }
 
@@ -82,71 +91,46 @@ final class OpenWeatherImportService
             throw new \RuntimeException('Brak klucza OWM_API_KEY. Ustaw go w pliku .env.local.');
         }
 
-        $items = $this->fetchStationForecasts($station);
-        $utc = new \DateTimeZone('UTC');
-        $now = new \DateTimeImmutable('now', $utc);
-
-        $times = [];
-        foreach ($items as $item) {
-            if (isset($item['dt']) && is_numeric($item['dt'])) {
-                $ts = (int) $item['dt'];
-                $times[$ts] = (new \DateTimeImmutable('@'.$ts))->setTimezone($utc);
-            }
+        $rows = $this->parseItems($this->fetchStationForecasts($station));
+        if ($rows === []) {
+            throw new \RuntimeException('OpenWeatherMap nie zwrócił żadnych poprawnych prognoz.');
         }
 
-        if ($times === []) {
-            return ['created' => 0, 'updated' => 0, 'skippedLocked' => 0];
-        }
-
-        ksort($times);
-        $firstTime = reset($times);
-        $lastTime = end($times);
+        $times = array_column($rows, 'forecastAt');
+        $firstTime = $times[0];
+        $lastTime = $times[\count($times) - 1];
         $existing = $this->forecastRepository->findByStationInRangeIndexedByTimestamp($station, $firstTime, $lastTime);
+        $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
 
         $created = 0;
         $updated = 0;
         $skippedLocked = 0;
 
-        foreach ($items as $item) {
-            if (!isset($item['dt'], $item['main']) || !is_numeric($item['dt']) || !is_array($item['main'])) {
-                continue;
-            }
-
-            $ts = (int) $item['dt'];
-            $forecastAt = $times[$ts];
+        foreach ($rows as $ts => $row) {
             $forecast = $existing[$ts] ?? null;
 
+            // Prognozy zablokowane przez administratora (isLocked = true) nigdy nie są nadpisywane (WF-42).
             if ($forecast !== null && $forecast->isLocked()) {
                 ++$skippedLocked;
                 continue;
             }
 
             if ($forecast === null) {
-                $forecast = new Forecast($station, $forecastAt);
+                $forecast = new Forecast($station, $row['forecastAt']);
                 $this->em->persist($forecast);
-                $existing[$ts] = $forecast;
                 ++$created;
             } else {
                 ++$updated;
             }
 
-            $windMs = (float) ($item['wind']['speed'] ?? 0.0);
-            $windKmh = round($windMs * 3.6, 1);
-
-            $rainMm = (float) ($item['rain']['3h'] ?? 0.0);
-            $snowMm = (float) ($item['snow']['3h'] ?? 0.0);
-            $precipitation = round($rainMm + $snowMm, 2);
-
-            $owmCode = (int) ($item['weather'][0]['id'] ?? 800);
-
             $forecast
-                ->setTemperature(round((float) ($item['main']['temp'] ?? 0.0), 1))
-                ->setFeelsLike(round((float) ($item['main']['feels_like'] ?? ($item['main']['temp'] ?? 0.0)), 1))
-                ->setHumidity((int) ($item['main']['humidity'] ?? 0))
-                ->setPressure((int) ($item['main']['pressure'] ?? 1013))
-                ->setWindSpeed($windKmh)
-                ->setPrecipitation($precipitation)
-                ->setCondition(self::mapCondition($owmCode, $windKmh))
+                ->setTemperature($row['temperature'])
+                ->setFeelsLike($row['feelsLike'])
+                ->setHumidity($row['humidity'])
+                ->setPressure($row['pressure'])
+                ->setWindSpeed($row['windSpeed'])
+                ->setPrecipitation($row['precipitation'])
+                ->setCondition($row['condition'])
                 ->setSource(ForecastSource::API)
                 ->setUpdatedAt($now);
         }
@@ -163,14 +147,68 @@ final class OpenWeatherImportService
     public static function mapCondition(int $owmCode, float $windKmh): WeatherCondition
     {
         return match (true) {
-            $owmCode >= 200 && $owmCode < 300 => WeatherCondition::STORM,
+            $owmCode === 781, $owmCode >= 200 && $owmCode < 300 => WeatherCondition::STORM,
             $owmCode >= 300 && $owmCode < 600 => WeatherCondition::RAIN,
             $owmCode >= 600 && $owmCode < 700 => WeatherCondition::SNOW,
+            $owmCode === 771 => WeatherCondition::WIND,
             $owmCode >= 700 && $owmCode < 800 => WeatherCondition::FOG,
             $windKmh >= self::WINDY_THRESHOLD_KMH => WeatherCondition::WIND,
             $owmCode === 800 => WeatherCondition::CLEAR,
             default => WeatherCondition::CLOUDS,
         };
+    }
+
+    /**
+     * Waliduje i deduplikuje wpisy z OWM po znaczniku czasu UTC przed zmianą jakichkolwiek encji.
+     *
+     * @param list<array<string, mixed>> $items
+     *
+     * @return array<int, array{forecastAt: \DateTimeImmutable, temperature: float, feelsLike: float, humidity: int, pressure: int, windSpeed: float, precipitation: float, condition: WeatherCondition}>
+     */
+    private function parseItems(array $items): array
+    {
+        $utc = new \DateTimeZone('UTC');
+        $parsed = [];
+
+        foreach ($items as $item) {
+            if (
+                !isset($item['dt'], $item['main'])
+                || !is_numeric($item['dt'])
+                || !is_array($item['main'])
+                || !isset($item['main']['temp'], $item['main']['humidity'], $item['main']['pressure'])
+                || !is_numeric($item['main']['temp'])
+                || !is_numeric($item['main']['humidity'])
+                || !is_numeric($item['main']['pressure'])
+            ) {
+                continue;
+            }
+
+            $ts = (int) $item['dt'];
+            $windMs = isset($item['wind']['speed']) && is_numeric($item['wind']['speed']) ? (float) $item['wind']['speed'] : 0.0;
+            $windKmh = round($windMs * 3.6, 1);
+
+            $rainMm = isset($item['rain']['3h']) && is_numeric($item['rain']['3h']) ? (float) $item['rain']['3h'] : 0.0;
+            $snowMm = isset($item['snow']['3h']) && is_numeric($item['snow']['3h']) ? (float) $item['snow']['3h'] : 0.0;
+            $owmCode = isset($item['weather'][0]['id']) && is_numeric($item['weather'][0]['id']) ? (int) $item['weather'][0]['id'] : 800;
+
+            $temp = (float) $item['main']['temp'];
+            $feelsLike = isset($item['main']['feels_like']) && is_numeric($item['main']['feels_like']) ? (float) $item['main']['feels_like'] : $temp;
+
+            $parsed[$ts] = [
+                'forecastAt' => (new \DateTimeImmutable('@'.$ts))->setTimezone($utc),
+                'temperature' => round($temp, 1),
+                'feelsLike' => round($feelsLike, 1),
+                'humidity' => (int) round((float) $item['main']['humidity']),
+                'pressure' => (int) round((float) $item['main']['pressure']),
+                'windSpeed' => $windKmh,
+                'precipitation' => round($rainMm + $snowMm, 2),
+                'condition' => self::mapCondition($owmCode, $windKmh),
+            ];
+        }
+
+        ksort($parsed);
+
+        return $parsed;
     }
 
     /**
@@ -190,6 +228,14 @@ final class OpenWeatherImportService
             ]);
 
             $statusCode = $response->getStatusCode();
+            if ($statusCode === 401) {
+                throw new \RuntimeException('OpenWeatherMap HTTP 401 (nieprawidłowy lub jeszcze nieaktywny klucz API – nowy klucz aktywuje się do ~2h).', 401);
+            }
+            if ($statusCode === 429) {
+                $retryAfter = $response->getHeaders(false)['retry-after'][0] ?? null;
+                $suffix = $retryAfter !== null ? sprintf(' (Retry-After: %ss)', $retryAfter) : '';
+                throw new \RuntimeException('OpenWeatherMap HTTP 429 – przekroczony limit zapytań'.$suffix.'.', 429);
+            }
             if ($statusCode !== 200) {
                 throw new \RuntimeException(sprintf('OpenWeatherMap zwrócił HTTP %d.', $statusCode));
             }
@@ -197,7 +243,7 @@ final class OpenWeatherImportService
             /** @var array<string, mixed> $payload */
             $payload = $response->toArray();
         } catch (HttpClientExceptionInterface $e) {
-            throw new \RuntimeException('Błąd połączenia z OpenWeatherMap: '.$this->redactApiKey($e->getMessage()), 0, $e);
+            throw new \RuntimeException('Błąd połączenia z OpenWeatherMap: '.$this->redactApiKey($e->getMessage()));
         }
 
         if (!isset($payload['list']) || !is_array($payload['list'])) {
