@@ -1,3 +1,5 @@
 app:
     title: TurtleWeather
     subtitle: Aplikacja pogodowa w motywie żółwia
+    db_ok: OK
+    db_error: Brak połączenia

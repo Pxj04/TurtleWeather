@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception as DbalException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -18,7 +19,7 @@ final class HomeController extends AbstractController
         try {
             $connection->executeQuery('SELECT 1');
             $dbConnected = true;
-        } catch (\Throwable) {
+        } catch (DbalException) {
             $dbConnected = false;
         }
 

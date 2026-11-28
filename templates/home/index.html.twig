@@ -8,7 +8,7 @@
         <p>{{ 'app.subtitle'|trans }}</p>
         <p>
             PostgreSQL:
-            <strong>{{ dbConnected ? 'OK' : 'Brak połączenia' }}</strong>
+            <strong>{{ (dbConnected ? 'app.db_ok' : 'app.db_error')|trans }}</strong>
         </p>
     </main>
 {% endblock %}

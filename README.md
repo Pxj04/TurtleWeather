@@ -15,9 +15,9 @@ Aplikacja pogodowa (Polska, Czechy, Grecja) tworzona w ramach projektu grupowego
 Wymagany jest tylko **Docker Desktop** (lub Docker Engine + Compose).
 
 ```bash
-# 1. Sklonuj repo i skopiuj plik na lokalne sekrety
+# 1. (Opcjonalnie) utwórz plik na lokalny klucz OpenWeatherMap
 cp .env.local.example .env.local
-# (opcjonalnie wpisz swój klucz OWM_API_KEY w .env.local)
+# PowerShell (Windows): Copy-Item .env.local.example .env.local
 
 # 2. Uruchom kontenery (app + PostgreSQL)
 docker compose up -d --build
@@ -29,7 +29,7 @@ docker compose exec app composer install
 docker compose exec app php bin/console doctrine:migrations:migrate
 ```
 
-Aplikacja działa pod adresem: **http://localhost:8090**
+Aplikacja działa pod adresem: **http://localhost:8095**
 
 ### Przydatne komendy
 
@@ -44,7 +44,13 @@ Można używać `make` (albo bezpośrednio `docker compose ...`):
 | Migracje bazy | `make migrate` | `docker compose exec app php bin/console doctrine:migrations:migrate` |
 | Dowolna komenda Symfony | `make console ARGS="about"` | `docker compose exec app php bin/console about` |
 
-> Jeśli port `8090` lub `5432` jest u Ciebie zajęty, uruchom np. `APP_PORT=8091 docker compose up -d`.
+**Uwagi środowiskowe:**
+- **Zajęte porty (`8095` lub `5432`):**
+  - macOS / Linux: `APP_PORT=8098 POSTGRES_PORT=5433 docker compose up -d`
+  - Windows PowerShell: `$env:APP_PORT=8098; $env:POSTGRES_PORT=5433; docker compose up -d`
+- **Plik `.env.local`:** służy głównie do klucza `OWM_API_KEY`. Zmienne `APP_ENV` i `DATABASE_URL` są przekazywane bezpośrednio przez `compose.yaml`.
+- **Windows:** najlepiej sklonować repo wewnątrz WSL2 (zamiast bezpośrednio na `C:\`), wtedy Symfony w Dockerze działa szybko.
+- **Linux:** jeśli pliki wygenerowane w kontenerze (`make:entity`, `make:migration`) należą do `root`, napraw właściciela poleceniem `sudo chown -R $USER:$USER .`.
 
 ---
 

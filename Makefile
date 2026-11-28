@@ -1,4 +1,4 @@
-.PHONY: up down build logs shell console migrate composer test
+.PHONY: up down build logs shell console migrate composer
 
 up:
 	docker compose up -d
@@ -23,6 +23,3 @@ migrate:
 
 composer:
 	docker compose exec app composer $(ARGS)
-
-test:
-	docker compose exec app php bin/phpunit
