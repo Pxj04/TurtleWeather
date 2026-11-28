@@ -1,0 +1,5 @@
+app:
+    title: TurtleWeather
+    subtitle: Turtle-themed weather forecast app
+    db_ok: OK
+    db_error: No connection

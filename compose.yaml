@@ -1,0 +1,35 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    ports:
+      - "127.0.0.1:${APP_PORT:-8095}:80"
+    volumes:
+      - .:/app
+    environment:
+      SERVER_NAME: ":80"
+      APP_ENV: ${APP_ENV:-dev}
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-turtle}:${POSTGRES_PASSWORD:-turtle}@db:5432/${POSTGRES_DB:-turtleweather}?serverVersion=16&charset=utf8"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-turtleweather}
+      POSTGRES_USER: ${POSTGRES_USER:-turtle}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-turtle}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-turtle} -d ${POSTGRES_DB:-turtleweather}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db_data:
