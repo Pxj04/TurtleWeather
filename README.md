@@ -25,8 +25,9 @@ docker compose up -d --build
 # 3. Zainstaluj zależności PHP i AssetMapper
 docker compose exec app composer install
 
-# 4. Uruchom migracje bazy danych
+# 4. Uruchom migracje i zaimportuj miasta + stacje
 docker compose exec app php bin/console doctrine:migrations:migrate
+docker compose exec app php bin/console app:import-locations
 ```
 
 Aplikacja działa pod adresem: **http://localhost:8095**
@@ -42,6 +43,7 @@ Można używać `make` (albo bezpośrednio `docker compose ...`):
 | Logi serwera | `make logs` | `docker compose logs -f app` |
 | Shell w kontenerze PHP | `make shell` | `docker compose exec app sh` |
 | Migracje bazy | `make migrate` | `docker compose exec app php bin/console doctrine:migrations:migrate` |
+| Import miast i stacji | `make import` | `docker compose exec app php bin/console app:import-locations` |
 | Dowolna komenda Symfony | `make console ARGS="about"` | `docker compose exec app php bin/console about` |
 
 **Uwagi środowiskowe:**
