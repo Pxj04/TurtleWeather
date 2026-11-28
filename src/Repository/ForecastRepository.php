@@ -51,4 +51,33 @@ class ForecastRepository extends ServiceEntityRepository
             'forecastAt' => $forecastAt->setTimezone(new \DateTimeZone('UTC')),
         ]);
     }
+
+    /**
+     * @return array<int, Forecast>
+     */
+    public function findByStationInRangeIndexedByTimestamp(
+        Station $station,
+        \DateTimeImmutable $from,
+        \DateTimeImmutable $to,
+    ): array {
+        $utc = new \DateTimeZone('UTC');
+
+        /** @var list<Forecast> $rows */
+        $rows = $this->createQueryBuilder('f')
+            ->andWhere('f.station = :station')
+            ->andWhere('f.forecastAt >= :from')
+            ->andWhere('f.forecastAt <= :to')
+            ->setParameter('station', $station)
+            ->setParameter('from', $from->setTimezone($utc))
+            ->setParameter('to', $to->setTimezone($utc))
+            ->getQuery()
+            ->getResult();
+
+        $indexed = [];
+        foreach ($rows as $forecast) {
+            $indexed[$forecast->getForecastAt()->getTimestamp()] = $forecast;
+        }
+
+        return $indexed;
+    }
 }
