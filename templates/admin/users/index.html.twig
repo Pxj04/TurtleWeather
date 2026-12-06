@@ -1,0 +1,106 @@
+{% extends 'admin/_layout.html.twig' %}
+{% import 'admin/_list.html.twig' as ui %}
+
+{% block title %}{{ 'admin.users.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block admin_content %}
+    <header class="shell__head">
+        <h1 class="shell__title">{{ 'admin.users.title'|trans }}</h1>
+        <p class="shell__lead">{{ 'admin.users.lead'|trans({'%total%': stats.total, '%admins%': stats.admins, '%blocked%': stats.blocked}) }}</p>
+    </header>
+
+    {# Wyszukiwanie i filtry (WF-37) — zwykły formularz GET, działa też bez JavaScriptu #}
+    <form class="toolbar glass" method="get" action="{{ path('admin_users') }}" role="search">
+        <div class="toolbar__search">
+            <label class="visually-hidden" for="users-q">{{ 'admin.users.search'|trans }}</label>
+            <svg class="toolbar__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input class="toolbar__input" id="users-q" type="search" name="q" value="{{ list.search }}" placeholder="{{ 'admin.users.search'|trans }}">
+        </div>
+        <label class="visually-hidden" for="users-role">{{ 'admin.users.col.role'|trans }}</label>
+        <select class="toolbar__select" id="users-role" name="role">
+            <option value="">{{ 'admin.users.filter.all_roles'|trans }}</option>
+            <option value="admin" {{ list.filter('role') == 'admin' ? 'selected' }}>{{ 'admin.users.role.admin'|trans }}</option>
+            <option value="user" {{ list.filter('role') == 'user' ? 'selected' }}>{{ 'admin.users.role.user'|trans }}</option>
+        </select>
+        <label class="visually-hidden" for="users-status">{{ 'admin.users.col.status'|trans }}</label>
+        <select class="toolbar__select" id="users-status" name="status">
+            <option value="">{{ 'admin.users.filter.all_statuses'|trans }}</option>
+            <option value="active" {{ list.filter('status') == 'active' ? 'selected' }}>{{ 'admin.users.status.active'|trans }}</option>
+            <option value="blocked" {{ list.filter('status') == 'blocked' ? 'selected' }}>{{ 'admin.users.status.blocked'|trans }}</option>
+        </select>
+        <input type="hidden" name="sort" value="{{ list.sort }}">
+        <input type="hidden" name="dir" value="{{ list.direction }}">
+        <button class="btn" type="submit">{{ 'admin.list.filter'|trans }}</button>
+        {% if list.search or list.filters is not empty %}
+            <a class="toolbar__reset" href="{{ path('admin_users') }}">{{ 'admin.list.reset'|trans }}</a>
+        {% endif %}
+    </form>
+
+    <section class="card glass">
+        {% if page.items is empty %}
+            <p class="empty">{{ 'admin.users.empty'|trans }}</p>
+        {% else %}
+            <div class="table-wrap">
+                <table class="table">
+                    <caption class="visually-hidden">{{ 'admin.users.title'|trans }}</caption>
+                    <thead>
+                        <tr>
+                            {{ ui.sort('admin.users.col.name', 'name', list, 'admin_users') }}
+                            {{ ui.sort('admin.users.col.email', 'email', list, 'admin_users') }}
+                            <th scope="col">{{ 'admin.users.col.role'|trans }}</th>
+                            <th scope="col">{{ 'admin.users.col.status'|trans }}</th>
+                            {{ ui.sort('admin.users.col.created', 'createdAt', list, 'admin_users') }}
+                            <th scope="col"><span class="visually-hidden">{{ 'admin.users.col.actions'|trans }}</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set back = list.params|merge({page: page.page}) %}
+                        {% for user in page.items %}
+                            {% set isMe = user.id == app.user.id %}
+                            <tr class="{{ user.blocked ? 'is-blocked' }}">
+                                <td data-label="{{ 'admin.users.col.name'|trans }}">
+                                    <span class="who">
+                                        <span class="who__avatar" aria-hidden="true">{{ user.name|first|upper }}</span>
+                                        <span>{{ user.name }}{% if isMe %} <small class="who__me">({{ 'admin.users.you'|trans }})</small>{% endif %}</span>
+                                    </span>
+                                </td>
+                                <td data-label="{{ 'admin.users.col.email'|trans }}" class="table__muted">{{ user.email }}</td>
+                                <td data-label="{{ 'admin.users.col.role'|trans }}">
+                                    <span class="badge {{ user.admin ? 'badge--admin' : 'badge--user' }}">{{ (user.admin ? 'admin.users.role.admin' : 'admin.users.role.user')|trans }}</span>
+                                </td>
+                                <td data-label="{{ 'admin.users.col.status'|trans }}">
+                                    <span class="badge {{ user.blocked ? 'badge--block' : 'badge--active' }}">{{ (user.blocked ? 'admin.users.status.blocked' : 'admin.users.status.active')|trans }}</span>
+                                </td>
+                                <td data-label="{{ 'admin.users.col.created'|trans }}" class="table__muted">{{ user.createdAt|date('d.m.Y', 'Europe/Warsaw') }}</td>
+                                <td class="table__actions">
+                                    {% if isMe %}
+                                        <span class="table__hint">{{ 'admin.users.self_hint'|trans }}</span>
+                                    {% else %}
+                                        {% set token = csrf_token('admin-user-' ~ user.id) %}
+                                        <form method="post" action="{{ path('admin_user_role', back|merge({id: user.id})) }}"
+                                              data-turbo-confirm="{{ (user.admin ? 'admin.users.confirm.revoke' : 'admin.users.confirm.grant')|trans({'%email%': user.email}) }}">
+                                            <input type="hidden" name="_token" value="{{ token }}">
+                                            <button class="act" type="submit">{{ (user.admin ? 'admin.users.action.revoke' : 'admin.users.action.grant')|trans }}</button>
+                                        </form>
+                                        <form method="post" action="{{ path('admin_user_block', back|merge({id: user.id})) }}"
+                                              data-turbo-confirm="{{ (user.blocked ? 'admin.users.confirm.unblock' : 'admin.users.confirm.block')|trans({'%email%': user.email}) }}">
+                                            <input type="hidden" name="_token" value="{{ token }}">
+                                            <button class="act" type="submit">{{ (user.blocked ? 'admin.users.action.unblock' : 'admin.users.action.block')|trans }}</button>
+                                        </form>
+                                        {# Usunięcie zawsze z potwierdzeniem (WF-38) #}
+                                        <form method="post" action="{{ path('admin_user_delete', back|merge({id: user.id})) }}"
+                                              data-turbo-confirm="{{ 'admin.users.confirm.delete'|trans({'%email%': user.email}) }}">
+                                            <input type="hidden" name="_token" value="{{ token }}">
+                                            <button class="act act--danger" type="submit">{{ 'admin.users.action.delete'|trans }}</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+        {{ ui.pagination(page, list, 'admin_users') }}
+    </section>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block admin_content %}
+    <header class="shell__head">
+        <h1 class="shell__title">{{ 'admin.dashboard.title'|trans }}</h1>
+        <p class="shell__lead">{{ 'admin.dashboard.lead'|trans({'%name%': app.user.name}) }}</p>
+    </header>
+
+    <div class="stats">
+        <a class="stat glass" href="{{ path('admin_users') }}">
+            <span class="stat__value">{{ userStats.total }}</span>
+            <span class="stat__label">{{ 'admin.dashboard.users'|trans }}</span>
+            <span class="stat__meta">{{ 'admin.dashboard.admins'|trans({'%count%': userStats.admins}) }} · {{ 'admin.dashboard.blocked'|trans({'%count%': userStats.blocked}) }}</span>
+        </a>
+        <div class="stat glass">
+            <span class="stat__value">{{ stationsActive }}<small>/{{ stationsTotal }}</small></span>
+            <span class="stat__label">{{ 'admin.dashboard.stations'|trans }}</span>
+        </div>
+        <div class="stat glass">
+            <span class="stat__value">{{ cities }}</span>
+            <span class="stat__label">{{ 'admin.dashboard.cities'|trans }}</span>
+        </div>
+        <div class="stat glass">
+            <span class="stat__value">{{ forecasts }}</span>
+            <span class="stat__label">{{ 'admin.dashboard.forecasts'|trans }}</span>
+        </div>
+    </div>
+
+    <section class="card glass">
+        <header class="card__head">
+            <h2 class="card__title">{{ 'admin.dashboard.recent'|trans }}</h2>
+            <a class="card__more" href="{{ path('admin_history') }}">{{ 'admin.dashboard.all_history'|trans }} →</a>
+        </header>
+        {% if recent is empty %}
+            <p class="empty">{{ 'admin.history.empty'|trans }}</p>
+        {% else %}
+            <ul class="feed">
+                {% for e in recent %}
+                    <li class="feed__item">
+                        <span class="badge badge--{{ e.action|split('.')|last }}">{{ ('audit.action.' ~ e.action)|trans }}</span>
+                        <span class="feed__subject">{{ e.subjectLabel }}</span>
+                        <span class="feed__meta">{{ e.actorLabel|split(' <')|first }} · {{ e.createdAt|date('d.m.Y H:i', 'Europe/Warsaw') }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+{% endblock %}

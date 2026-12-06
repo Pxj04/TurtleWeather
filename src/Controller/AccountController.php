@@ -16,15 +16,24 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * Konto użytkownika: zmiana hasła i usunięcie konta (WF-27).
- * Ulubione, alerty, żółw i klucze API (SRS 3.9) dojdą później.
+ * Ustawienia konta (jak na GitHubie): menu sekcji po lewej, treść wybranej sekcji po prawej.
+ *  - Profil:       informacje o koncie
+ *  - Hasło:        zmiana hasła (WF-27)
+ *  - Usuń konto:   usunięcie konta (WF-27)
+ * Kolejne sekcje z KAN-19 (jednostki i język, żółw, klucz API) dopisujemy w account/_layout.html.twig.
  */
 #[Route('/{_locale}/account', requirements: ['_locale' => 'pl|en'])]
 #[IsGranted('ROLE_USER')]
 final class AccountController extends AbstractController
 {
-    #[Route('', name: 'app_account')]
-    public function index(Request $request, UserPasswordHasherInterface $hasher, EntityManagerInterface $em): Response
+    #[Route('', name: 'app_account', methods: ['GET'])]
+    public function profile(): Response
+    {
+        return $this->render('account/profile.html.twig');
+    }
+
+    #[Route('/password', name: 'app_account_password', methods: ['GET', 'POST'])]
+    public function password(Request $request, UserPasswordHasherInterface $hasher, EntityManagerInterface $em): Response
     {
         /** @var User $user */
         $user = $this->getUser();
@@ -37,10 +46,18 @@ final class AccountController extends AbstractController
             $em->flush();
             $this->addFlash('success', 'account.flash.password_changed');
 
-            return $this->redirectToRoute('app_account');
+            return $this->redirectToRoute('app_account_password', status: Response::HTTP_SEE_OTHER);
         }
 
-        return $this->render('account/index.html.twig', ['passwordForm' => $form]);
+        return $this->render('account/password.html.twig', ['passwordForm' => $form], new Response(
+            status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK,
+        ));
+    }
+
+    #[Route('/delete', name: 'app_account_danger', methods: ['GET'])]
+    public function danger(): Response
+    {
+        return $this->render('account/delete.html.twig');
     }
 
     #[Route('/delete', name: 'app_account_delete', methods: ['POST'])]
@@ -52,12 +69,12 @@ final class AccountController extends AbstractController
         if (!$this->isCsrfTokenValid('delete-account', (string) $request->request->get('_token'))) {
             $this->addFlash('error', 'account.error.csrf');
 
-            return $this->redirectToRoute('app_account');
+            return $this->redirectToRoute('app_account_danger', status: Response::HTTP_SEE_OTHER);
         }
         if (!$hasher->isPasswordValid($user, (string) $request->request->get('password'))) {
             $this->addFlash('error', 'account.error.delete_password');
 
-            return $this->redirectToRoute('app_account');
+            return $this->redirectToRoute('app_account_danger', status: Response::HTTP_SEE_OTHER);
         }
 
         $security->logout(false);
@@ -66,6 +83,6 @@ final class AccountController extends AbstractController
         $request->getSession()->invalidate();
         $request->getSession()->getFlashBag()->add('success', 'account.flash.deleted');
 
-        return $this->redirectToRoute('app_home');
+        return $this->redirectToRoute('app_home', status: Response::HTTP_SEE_OTHER);
     }
 }

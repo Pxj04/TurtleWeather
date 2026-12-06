@@ -1,0 +1,39 @@
+{#
+    Wspólne kawałki list w panelu (WF-37) — używane przez wszystkie listy:
+      sort(label, column, list, route)   — nagłówek kolumny jako link sortowania (aria-sort dla czytników ekranu)
+      pagination(page, list, route)      — „1–20 z 57” + poprzednia / następna strona
+#}
+
+{% macro sort(label, column, list, route) %}
+    {% set active = list.sort == column %}
+    {% set nextDir = active and list.direction == 'asc' ? 'desc' : 'asc' %}
+    <th scope="col" {% if active %}aria-sort="{{ list.direction == 'asc' ? 'ascending' : 'descending' }}"{% endif %}>
+        <a class="sort{{ active ? ' sort--active' : '' }}" href="{{ path(route, list.params|merge({sort: column, dir: nextDir})) }}">
+            {{ label|trans }}
+            <span class="sort__arrow" aria-hidden="true">{{ active ? (list.direction == 'asc' ? '▲' : '▼') : '↕' }}</span>
+        </a>
+    </th>
+{% endmacro %}
+
+{% macro pagination(page, list, route) %}
+    <nav class="pager" aria-label="{{ 'admin.list.pages'|trans }}">
+        <p class="pager__info">
+            {{ 'admin.list.range'|trans({'%from%': page.firstIndex, '%to%': page.lastIndex, '%total%': page.total}) }}
+        </p>
+        {% if page.pages > 1 %}
+            <div class="pager__links">
+                {% if page.hasPrevious %}
+                    <a class="pager__btn" href="{{ path(route, list.params|merge({page: page.page - 1})) }}" rel="prev">← {{ 'admin.list.prev'|trans }}</a>
+                {% else %}
+                    <span class="pager__btn" aria-disabled="true">← {{ 'admin.list.prev'|trans }}</span>
+                {% endif %}
+                <span class="pager__current">{{ page.page }} / {{ page.pages }}</span>
+                {% if page.hasNext %}
+                    <a class="pager__btn" href="{{ path(route, list.params|merge({page: page.page + 1})) }}" rel="next">{{ 'admin.list.next'|trans }} →</a>
+                {% else %}
+                    <span class="pager__btn" aria-disabled="true">{{ 'admin.list.next'|trans }} →</span>
+                {% endif %}
+            </div>
+        {% endif %}
+    </nav>
+{% endmacro %}

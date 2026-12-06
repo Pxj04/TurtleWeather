@@ -9,13 +9,14 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Security\Core\User\EquatableInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'app_user')]
 #[UniqueEntity(fields: ['email'], message: 'auth.error.email_taken')]
-class User implements UserInterface, PasswordAuthenticatedUserInterface
+class User implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -134,6 +135,37 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->roles = $roles;
 
         return $this;
+    }
+
+    public function isAdmin(): bool
+    {
+        return \in_array('ROLE_ADMIN', $this->roles, true);
+    }
+
+    /** Nadaje albo odbiera rolę administratora (WF-26, WF-36). */
+    public function setAdmin(bool $admin): static
+    {
+        $roles = array_values(array_diff($this->roles, ['ROLE_ADMIN']));
+        if ($admin) {
+            $roles[] = 'ROLE_ADMIN';
+        }
+        $this->roles = $roles;
+
+        return $this;
+    }
+
+    /**
+     * Symfony przy każdym żądaniu porównuje użytkownika z sesji ($this) z aktualnym z bazy ($user).
+     * Jeśli administrator zablokował konto, zmienił mu rolę albo zmieniło się hasło,
+     * sesja przestaje być ważna i użytkownik zostaje wylogowany (WF-36).
+     */
+    public function isEqualTo(UserInterface $user): bool
+    {
+        return $user instanceof self
+            && !$user->isBlocked()
+            && $user->getUserIdentifier() === $this->getUserIdentifier()
+            && $user->getPassword() === $this->getPassword()
+            && $user->getRoles() === $this->getRoles();
     }
 
     #[\Deprecated]

@@ -62,7 +62,7 @@ final class CreateAdminCommand extends Command
             $this->em->persist($user);
         }
 
-        $user->setRoles(array_values(array_unique([...$user->getRoles(), 'ROLE_ADMIN'])));
+        $user->setAdmin(true);
         $this->em->flush();
 
         $io->success(sprintf('Konto %s ma teraz rolę administratora.', $email));

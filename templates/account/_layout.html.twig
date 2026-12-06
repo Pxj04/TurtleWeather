@@ -1,0 +1,54 @@
+{#
+    Ustawienia konta — układ jak na GitHubie: po lewej kto jest zalogowany i menu sekcji,
+    po prawej treść wybranej sekcji. Na telefonie menu zamienia się w zakładki nad treścią.
+    Sekcje z KAN-19 (jednostki i język, żółw, klucz API) dopisujemy do listy `sections`.
+#}
+{% extends 'base.html.twig' %}
+
+{% block body_class %}layout-shell{% endblock %}
+{% block search %}{% endblock %}
+{% block title %}{{ 'account.settings'|trans }}{% endblock %}
+
+{% block body %}
+    {% set current = app.request.attributes.get('_route') %}
+    {% set sections = [
+        {route: 'app_account', label: 'account.nav.profile', icon: 'M20 21c0-3.3-3.6-6-8-6s-8 2.7-8 6M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Z'},
+        {route: 'app_account_password', label: 'account.nav.password', icon: 'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5zM12 15v2'},
+        {route: 'app_account_danger', label: 'account.nav.delete', icon: 'M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6', danger: true},
+    ] %}
+
+    <div class="shell">
+        <aside class="shell__side">
+            <div class="shell__who">
+                <span class="account-menu__avatar" aria-hidden="true">{{ app.user.name|first|upper }}</span>
+                <span class="account-menu__id">
+                    <b>{{ app.user.name }}</b>
+                    <small>{{ 'account.your_account'|trans }}</small>
+                </span>
+            </div>
+            <nav class="shell__nav glass" aria-label="{{ 'account.settings'|trans }}">
+                <ul class="shell__menu">
+                    {% for s in sections %}
+                        <li>
+                            <a class="shell__link{{ s.danger|default(false) ? ' shell__link--danger' }}" href="{{ path(s.route) }}"
+                               {% if current == s.route or (s.route == 'app_account_danger' and current == 'app_account_delete') %}aria-current="page"{% endif %}>
+                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ s.icon }}"/></svg>
+                                <span>{{ s.label|trans }}</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <a class="shell__link shell__link--back" href="{{ path('app_home') }}">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    <span>{{ 'auth.back_to_map'|trans }}</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="shell__content">
+            <section class="card glass settings">
+                {% block settings %}{% endblock %}
+            </section>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'account/_layout.html.twig' %}
+
+{% block title %}{{ 'account.nav.profile'|trans }} · {{ parent() }}{% endblock %}
+
+{% block settings %}
+    {% set user = app.user %}
+    <h1 class="settings__title">{{ 'account.nav.profile'|trans }}</h1>
+    <div class="settings__body settings__profile">
+        <dl class="settings__info">
+            <dt>{{ 'auth.field.name'|trans }}</dt><dd>{{ user.name }}</dd>
+            <dt>{{ 'auth.field.email'|trans }}</dt><dd>{{ user.email }}</dd>
+            <dt>{{ 'account.since'|trans }}</dt><dd>{{ user.createdAt|date('d.m.Y', 'Europe/Warsaw') }}</dd>
+            <dt>{{ 'account.role'|trans }}</dt><dd>{{ (user.admin ? 'admin.users.role.admin' : 'admin.users.role.user')|trans }}</dd>
+        </dl>
+        <div class="settings__picture">
+            <span class="settings__avatar" aria-hidden="true">{{ user.name|first|upper }}</span>
+        </div>
+    </div>
+{% endblock %}

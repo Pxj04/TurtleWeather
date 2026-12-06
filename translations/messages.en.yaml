@@ -162,6 +162,16 @@ auth:
 
 account:
     title: My account
+    settings: Settings
+    info: Account details
+    role: Role
+    your_account: Your account
+    nav:
+        profile: Profile
+        password: Password
+        delete: Delete account
+    menu:
+        settings: Settings
     since: Member since
     admin: administrator
     change_password: Change password
@@ -196,3 +206,95 @@ tip:
     sunny: Sunny — a good day for a walk.
     cloudy_cool: Cloudy and cool — take a jacket.
     cloudy: Cloudy but dry — no umbrella needed.
+
+admin:
+    title: Admin panel
+    short: Admin
+    nav:
+        label: Panel sections
+        dashboard: Dashboard
+        users: Users
+        history: Change history
+    error:
+        csrf: Your session expired — please try again.
+    list:
+        filter: Search
+        reset: Clear
+        pages: Pagination
+        range: "%from%–%to% of %total%"
+        prev: Previous
+        next: Next
+    dashboard:
+        title: Dashboard
+        lead: Hi, %name%! Here is TurtleWeather today.
+        users: users
+        admins: "admins: %count%"
+        blocked: "blocked: %count%"
+        stations: active stations
+        cities: cities
+        forecasts: forecasts stored
+        recent: Recent changes
+        all_history: Full history
+    users:
+        title: Users
+        lead: "Accounts: %total% · admins: %admins% · blocked: %blocked%"
+        search: Search by name or e-mail…
+        empty: No users found.
+        you: you
+        self_hint: You can't change your own account here
+        col:
+            name: Name
+            email: E-mail
+            role: Role
+            status: Status
+            created: Member since
+            actions: Actions
+        filter:
+            all_roles: All roles
+            all_statuses: Any status
+        role:
+            admin: Administrator
+            user: User
+        status:
+            active: Active
+            blocked: Blocked
+        action:
+            grant: Make admin
+            revoke: Remove admin
+            block: Block
+            unblock: Unblock
+            delete: Delete
+        confirm:
+            grant: Give administrator role to %email%? They will get full access to the panel.
+            revoke: Remove administrator role from %email%?
+            block: Block account %email%? The user will be logged out and won't be able to log in.
+            unblock: Unblock account %email%?
+            delete: Delete account %email%? This cannot be undone.
+        flash:
+            granted: Administrator role granted.
+            revoked: Administrator role removed.
+            blocked: Account blocked.
+            unblocked: Account unblocked.
+            deleted: Account deleted.
+        error:
+            self: You can't change the role of, block or delete your own account.
+    history:
+        title: Change history
+        lead: Who changed what and when in the admin panel.
+        search: Search by person or item…
+        empty: No changes recorded yet.
+        col:
+            when: When
+            who: Who
+            what: What
+            subject: Item
+
+audit:
+    action:
+        user.grant_admin: Admin role granted
+        user.revoke_admin: Admin role removed
+        user.block: Account blocked
+        user.unblock: Account unblocked
+        user.delete: Account deleted
+    subject:
+        user: User

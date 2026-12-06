@@ -162,6 +162,16 @@ auth:
 
 account:
     title: Moje konto
+    settings: Ustawienia
+    info: Informacje o koncie
+    role: Rola
+    your_account: Twoje konto
+    nav:
+        profile: Profil
+        password: Hasło
+        delete: Usuń konto
+    menu:
+        settings: Ustawienia
     since: Konto od
     admin: administrator
     change_password: Zmiana hasła
@@ -196,3 +206,95 @@ tip:
     sunny: Słonecznie — dobry dzień na spacer.
     cloudy_cool: Pochmurno i chłodno — przyda się kurtka.
     cloudy: Pochmurno, ale sucho — bez parasola dasz radę.
+
+admin:
+    title: Panel administratora
+    short: Panel
+    nav:
+        label: Sekcje panelu
+        dashboard: Pulpit
+        users: Użytkownicy
+        history: Historia zmian
+    error:
+        csrf: Sesja wygasła — spróbuj ponownie.
+    list:
+        filter: Szukaj
+        reset: Wyczyść
+        pages: Stronicowanie
+        range: "%from%–%to% z %total%"
+        prev: Poprzednia
+        next: Następna
+    dashboard:
+        title: Pulpit
+        lead: Cześć, %name%! Tak wygląda dziś TurtleWeather.
+        users: użytkowników
+        admins: "administratorów: %count%"
+        blocked: "zablokowanych: %count%"
+        stations: aktywnych stacji
+        cities: miejscowości
+        forecasts: prognoz w bazie
+        recent: Ostatnie zmiany
+        all_history: Cała historia
+    users:
+        title: Użytkownicy
+        lead: "Kont: %total% · administratorów: %admins% · zablokowanych: %blocked%"
+        search: Szukaj po nazwie lub e-mailu…
+        empty: Nie znaleziono użytkowników.
+        you: Ty
+        self_hint: Swojego konta nie zmienisz tutaj
+        col:
+            name: Nazwa
+            email: E-mail
+            role: Rola
+            status: Status
+            created: Konto od
+            actions: Akcje
+        filter:
+            all_roles: Wszystkie role
+            all_statuses: Każdy status
+        role:
+            admin: Administrator
+            user: Użytkownik
+        status:
+            active: Aktywne
+            blocked: Zablokowane
+        action:
+            grant: Nadaj admina
+            revoke: Odbierz admina
+            block: Zablokuj
+            unblock: Odblokuj
+            delete: Usuń
+        confirm:
+            grant: Nadać rolę administratora użytkownikowi %email%? Będzie miał pełny dostęp do panelu.
+            revoke: Odebrać rolę administratora użytkownikowi %email%?
+            block: Zablokować konto %email%? Użytkownik zostanie wylogowany i nie zaloguje się ponownie.
+            unblock: Odblokować konto %email%?
+            delete: Usunąć konto %email%? Tej operacji nie można cofnąć.
+        flash:
+            granted: Nadano rolę administratora.
+            revoked: Odebrano rolę administratora.
+            blocked: Konto zostało zablokowane.
+            unblocked: Konto zostało odblokowane.
+            deleted: Konto zostało usunięte.
+        error:
+            self: Nie możesz zmienić roli, zablokować ani usunąć własnego konta.
+    history:
+        title: Historia zmian
+        lead: Kto, kiedy i co zmienił w panelu administratora.
+        search: Szukaj po osobie lub obiekcie…
+        empty: Brak zapisanych zmian.
+        col:
+            when: Kiedy
+            who: Kto
+            what: Co
+            subject: Czego dotyczy
+
+audit:
+    action:
+        user.grant_admin: Nadanie roli admina
+        user.revoke_admin: Odebranie roli admina
+        user.block: Zablokowanie konta
+        user.unblock: Odblokowanie konta
+        user.delete: Usunięcie konta
+    subject:
+        user: Użytkownik

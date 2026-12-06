@@ -1,0 +1,60 @@
+{% extends 'admin/_layout.html.twig' %}
+{% import 'admin/_list.html.twig' as ui %}
+
+{% block title %}{{ 'admin.history.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block admin_content %}
+    <header class="shell__head">
+        <h1 class="shell__title">{{ 'admin.history.title'|trans }}</h1>
+        <p class="shell__lead">{{ 'admin.history.lead'|trans }}</p>
+    </header>
+
+    <form class="toolbar glass" method="get" action="{{ path('admin_history') }}" role="search">
+        <div class="toolbar__search">
+            <label class="visually-hidden" for="history-q">{{ 'admin.history.search'|trans }}</label>
+            <svg class="toolbar__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input class="toolbar__input" id="history-q" type="search" name="q" value="{{ list.search }}" placeholder="{{ 'admin.history.search'|trans }}">
+        </div>
+        <input type="hidden" name="sort" value="{{ list.sort }}">
+        <input type="hidden" name="dir" value="{{ list.direction }}">
+        <button class="btn" type="submit">{{ 'admin.list.filter'|trans }}</button>
+        {% if list.search %}
+            <a class="toolbar__reset" href="{{ path('admin_history') }}">{{ 'admin.list.reset'|trans }}</a>
+        {% endif %}
+    </form>
+
+    <section class="card glass">
+        {% if page.items is empty %}
+            <p class="empty">{{ 'admin.history.empty'|trans }}</p>
+        {% else %}
+            <div class="table-wrap">
+                <table class="table">
+                    <caption class="visually-hidden">{{ 'admin.history.title'|trans }}</caption>
+                    <thead>
+                        <tr>
+                            {{ ui.sort('admin.history.col.when', 'createdAt', list, 'admin_history') }}
+                            {{ ui.sort('admin.history.col.who', 'actorLabel', list, 'admin_history') }}
+                            {{ ui.sort('admin.history.col.what', 'action', list, 'admin_history') }}
+                            <th scope="col">{{ 'admin.history.col.subject'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in page.items %}
+                            <tr>
+                                <td data-label="{{ 'admin.history.col.when'|trans }}" class="table__muted">{{ e.createdAt|date('d.m.Y H:i', 'Europe/Warsaw') }}</td>
+                                <td data-label="{{ 'admin.history.col.who'|trans }}">{{ e.actorLabel }}</td>
+                                <td data-label="{{ 'admin.history.col.what'|trans }}">
+                                    <span class="badge badge--{{ e.action|split('.')|last }}">{{ ('audit.action.' ~ e.action)|trans }}</span>
+                                </td>
+                                <td data-label="{{ 'admin.history.col.subject'|trans }}">
+                                    {{ ('audit.subject.' ~ e.subjectType)|trans }}: {{ e.subjectLabel }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+        {{ ui.pagination(page, list, 'admin_history') }}
+    </section>
+{% endblock %}

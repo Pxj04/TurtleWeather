@@ -1,0 +1,44 @@
+{#
+    Układ panelu administratora (SRS 3.10, 5.1): pasek górny aplikacji + menu boczne z sekcjami.
+    Na telefonie menu boczne zamienia się w przewijany pasek zakładek nad treścią.
+    Kolejne sekcje (prognozy, stacje, miejscowości, ostrzeżenia) dopisujemy do listy `sections`.
+#}
+{% extends 'base.html.twig' %}
+
+{% block body_class %}layout-shell{% endblock %}
+{% block search %}{% endblock %}
+{% block title %}{{ 'admin.title'|trans }}{% endblock %}
+
+{% block body %}
+    {% set current = app.request.attributes.get('_route') %}
+    {% set sections = [
+        {route: 'admin_dashboard', label: 'admin.nav.dashboard', icon: 'M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z', prefix: 'admin_dashboard'},
+        {route: 'admin_users', label: 'admin.nav.users', icon: 'M16 19c0-2.2-1.8-4-4-4H7c-2.2 0-4 1.8-4 4M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM21 19c0-1.9-1.3-3.5-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8', prefix: 'admin_user'},
+        {route: 'admin_history', label: 'admin.nav.history', icon: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2', prefix: 'admin_history'},
+    ] %}
+
+    <div class="shell">
+        <nav class="shell__nav glass" aria-label="{{ 'admin.nav.label'|trans }}">
+            <p class="shell__nav-title">{{ 'admin.title'|trans }}</p>
+            <ul class="shell__menu">
+                {% for s in sections %}
+                    {% set active = current starts with s.prefix %}
+                    <li>
+                        <a class="shell__link" href="{{ path(s.route) }}" {% if active %}aria-current="page"{% endif %}>
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ s.icon }}"/></svg>
+                            <span>{{ s.label|trans }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+            <a class="shell__link shell__link--back" href="{{ path('app_home') }}">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                <span>{{ 'auth.back_to_map'|trans }}</span>
+            </a>
+        </nav>
+
+        <div class="shell__content">
+            {% block admin_content %}{% endblock %}
+        </div>
+    </div>
+{% endblock %}

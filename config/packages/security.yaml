@@ -4,6 +4,10 @@ security:
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
+    # Administrator ma też wszystkie uprawnienia zwykłego użytkownika.
+    role_hierarchy:
+        ROLE_ADMIN: ROLE_USER
+
     providers:
         app_user_provider:
             entity:
@@ -43,8 +47,9 @@ security:
 
     # Note: Only the *first* matching rule is applied
     access_control:
+        # Panel administratora tylko dla roli administratora (WNF-07).
+        - { path: ^/(pl|en)/admin, roles: ROLE_ADMIN }
         - { path: ^/(pl|en)/account, roles: ROLE_USER }
-        # - { path: ^/(pl|en)/admin, roles: ROLE_ADMIN }  # panel administratora (WNF-07)
 
 when@test:
     security:
