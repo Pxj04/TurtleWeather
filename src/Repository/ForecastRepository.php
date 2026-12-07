@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Admin\ListQuery;
+use App\Admin\Page;
 use App\Entity\Forecast;
 use App\Entity\Station;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -42,6 +44,57 @@ class ForecastRepository extends ServiceEntityRepository
             ->orderBy('f.forecastAt', 'ASC')
             ->getQuery()
             ->getResult();
+    }
+
+    /** Kolumny sortowania listy w panelu (pierwsza = domyślna) → pole w zapytaniu. */
+    public const SORTABLE = [
+        'forecastAt' => 'f.forecastAt',
+        'station' => 's.name',
+        'temperature' => 'f.temperature',
+        'source' => 'f.source',
+        'updatedAt' => 'f.updatedAt',
+    ];
+
+    /**
+     * Lista prognoz w panelu (WF-35, WF-37): szukanie po stacji, filtry kraju / stacji / źródła /
+     * blokady / dnia, sortowanie i stronicowanie.
+     *
+     * @return Page<Forecast>
+     */
+    public function findAdminPage(ListQuery $list): Page
+    {
+        $qb = $this->createQueryBuilder('f')
+            ->addSelect('s')
+            ->innerJoin('f.station', 's');
+
+        if ($list->search !== '') {
+            $qb->andWhere('LOWER(s.name) LIKE :q OR LOWER(s.code) LIKE :q')
+                ->setParameter('q', '%'.mb_strtolower($list->search).'%');
+        }
+        if (($country = $list->filter('country')) !== null) {
+            $qb->andWhere('s.country = :country')->setParameter('country', $country);
+        }
+        if (($station = $list->filter('station')) !== null) {
+            $qb->andWhere('s.id = :station')->setParameter('station', (int) $station);
+        }
+        if (($source = $list->filter('source')) !== null) {
+            $qb->andWhere('f.source = :source')->setParameter('source', $source);
+        }
+        if (($locked = $list->filter('locked')) !== null) {
+            $qb->andWhere('f.isLocked = :locked')->setParameter('locked', $locked === 'yes');
+        }
+        if (($day = $list->filter('day')) !== null) {
+            $from = new \DateTimeImmutable($day.' 00:00:00', new \DateTimeZone('UTC'));
+            $qb->andWhere('f.forecastAt >= :from AND f.forecastAt < :to')
+                ->setParameter('from', $from)
+                ->setParameter('to', $from->modify('+1 day'));
+        }
+
+        $qb->orderBy(self::SORTABLE[$list->sort], $list->direction)
+            ->addOrderBy('s.name', 'ASC')
+            ->addOrderBy('f.id', 'ASC');
+
+        return Page::fromQuery($qb, $list);
     }
 
     public function findOneByStationAndTime(Station $station, \DateTimeImmutable $forecastAt): ?Forecast

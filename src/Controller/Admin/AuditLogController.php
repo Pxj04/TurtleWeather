@@ -23,7 +23,7 @@ final class AuditLogController extends AbstractController
     public function index(Request $request, AuditLogRepository $log): Response
     {
         $list = ListQuery::fromRequest($request, AuditLogRepository::SORTABLE, 'desc', [
-            'type' => ['user'],
+            'type' => ['user', 'forecast'],
         ]);
 
         return $this->render('admin/history/index.html.twig', [

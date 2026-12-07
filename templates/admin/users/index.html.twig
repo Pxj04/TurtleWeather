@@ -73,6 +73,7 @@
                                 </td>
                                 <td data-label="{{ 'admin.users.col.created'|trans }}" class="table__muted">{{ user.createdAt|date('d.m.Y', 'Europe/Warsaw') }}</td>
                                 <td class="table__actions">
+                                    <div class="row-actions">
                                     {% if isMe %}
                                         <span class="table__hint">{{ 'admin.users.self_hint'|trans }}</span>
                                     {% else %}
@@ -94,6 +95,7 @@
                                             <button class="act act--danger" type="submit">{{ 'admin.users.action.delete'|trans }}</button>
                                         </form>
                                     {% endif %}
+                                    </div>
                                 </td>
                             </tr>
                         {% endfor %}

@@ -22,6 +22,8 @@ security:
             lazy: true
             provider: app_user_provider
             user_checker: App\Security\UserChecker
+            # Brak uprawnień → strona „Nie masz dostępu” w stylu aplikacji (zamiast technicznej strony błędu).
+            access_denied_handler: App\Security\AccessDeniedHandler
 
             # Logowanie e-mailem i hasłem (WF-24), token CSRF w formularzu (WNF-08).
             form_login:

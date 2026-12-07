@@ -27,7 +27,8 @@ final class ListQuery
 
     /**
      * @param list<string>                $sortable    dozwolone kolumny sortowania (pierwsza = domyślna)
-     * @param array<string, list<string>> $filterOptions nazwa filtra => dozwolone wartości
+     * @param array<string, list<string>|string> $filterOptions nazwa filtra => dozwolone wartości
+     *                                                          albo wyrażenie regularne (np. data RRRR-MM-DD)
      */
     public static function fromRequest(Request $request, array $sortable, string $defaultDirection = 'asc', array $filterOptions = []): self
     {
@@ -46,7 +47,8 @@ final class ListQuery
         $filters = [];
         foreach ($filterOptions as $name => $allowed) {
             $value = (string) $query->get($name, '');
-            if (\in_array($value, $allowed, true)) {
+            $ok = \is_string($allowed) ? $value !== '' && preg_match($allowed, $value) === 1 : \in_array($value, $allowed, true);
+            if ($ok) {
                 $filters[$name] = $value;
             }
         }

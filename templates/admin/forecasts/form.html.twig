@@ -1,0 +1,58 @@
+{#
+    Dodawanie / edycja prognozy (WF-35). Błędy wyświetlają się pod polami (SRS 5.1).
+#}
+{% extends 'admin/_layout.html.twig' %}
+
+{% form_theme form 'form/_glass_theme.html.twig' %}
+
+{% set back = app.request.query.all %}
+{% set titleKey = forecast ? 'admin.forecasts.edit' : 'admin.forecasts.new' %}
+
+{% block title %}{{ titleKey|trans }} · {{ parent() }}{% endblock %}
+
+{% block admin_content %}
+    <header class="shell__head">
+        <a class="shell__crumb" href="{{ path('admin_forecasts', back) }}">← {{ 'admin.forecasts.title'|trans }}</a>
+        <h1 class="shell__title">{{ titleKey|trans }}</h1>
+        {% if forecast %}
+            <p class="shell__lead">
+                {{ 'admin.forecasts.current_source'|trans }}
+                <span class="src src--{{ forecast.source.value }}">{{ ('source.' ~ forecast.source.value)|trans }}</span>
+                · {{ 'admin.forecasts.updated'|trans }} {{ forecast.updatedAt|date('d.m.Y H:i', 'Europe/Warsaw') }}
+            </p>
+            {% if forecast.source.value != 'manual' %}
+                <p class="notice">{{ 'admin.forecasts.becomes_manual'|trans }}</p>
+            {% endif %}
+        {% endif %}
+    </header>
+
+    <section class="card glass">
+        {{ form_start(form, {attr: {class: 'fc-form', novalidate: 'novalidate'}}) }}
+            <div class="fc-form__grid">
+                <div class="fc-form__wide">{{ form_row(form.station) }}</div>
+                {{ form_row(form.forecastAt) }}
+                {{ form_row(form.condition) }}
+                {{ form_row(form.temperature) }}
+                {{ form_row(form.feelsLike) }}
+                {{ form_row(form.windSpeed) }}
+                {{ form_row(form.precipitation) }}
+                {{ form_row(form.humidity) }}
+                {{ form_row(form.pressure) }}
+            </div>
+
+            {# Blokada — import z OpenWeatherMap i generator nie nadpiszą tej prognozy (WF-42) #}
+            <label class="fc-lock">
+                {{ form_widget(form.isLocked) }}
+                <span>
+                    <b>{{ 'admin.forecasts.field.locked'|trans }}</b>
+                    <small>{{ 'admin.forecasts.help.locked'|trans }}</small>
+                </span>
+            </label>
+
+            <div class="fc-form__actions">
+                <button type="submit" class="btn">{{ (forecast ? 'admin.forecasts.save' : 'admin.forecasts.create')|trans }}</button>
+                <a class="toolbar__reset" href="{{ path('admin_forecasts', back) }}">{{ 'admin.forecasts.cancel'|trans }}</a>
+            </div>
+        {{ form_end(form) }}
+    </section>
+{% endblock %}

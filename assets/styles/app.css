@@ -930,7 +930,7 @@ body:has(.sf-toolbar:not(.sf-toolbar-closed) .sf-toolbarreset) { --dev-bar: 36px
 /* =====================================================================
    Panel administratora (KAN-24) — menu boczne + szklane karty (SRS 3.10, 5.1)
    ===================================================================== */
-.layout-shell { min-height: 100vh; background: linear-gradient(160deg, var(--ocean-3) 0%, var(--ocean-4) 70%); background-attachment: fixed; }
+.layout-shell { min-height: 100vh; background: linear-gradient(180deg, #86a8bd 0%, #6EACC9 38%, #4986A7 72%, #2B5F82 100%); background-attachment: fixed; }
 .layout-shell .topbar__left { flex: 0 0 auto; padding-right: 16px; }
 .layout-shell .flashes { position: fixed; z-index: 1001; top: 76px; left: 50%; transform: translateX(-50%); width: min(460px, calc(100% - 24px)); }
 
@@ -996,8 +996,9 @@ a.stat:hover { background: var(--glass-strong); }
 .table tbody tr:last-child td { border-bottom: 0; }
 .table tr.is-blocked td:not(.table__actions) { opacity: .6; }
 .table__muted { color: var(--text-dim); }
-.table__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
-.table__actions form { margin: 0; }
+.table__actions { text-align: right; width: 1%; }
+.row-actions { display: flex; justify-content: flex-end; gap: 6px; }
+.row-actions form { margin: 0; }
 .table__hint { font-size: 12.5px; color: var(--text-faint); white-space: nowrap; }
 
 .sort { display: inline-flex; align-items: center; gap: 4px; color: inherit; text-decoration: none; }
@@ -1042,7 +1043,8 @@ a.pager__btn:hover { background: var(--yellow); color: var(--ocean-4); }
     .table tbody tr:last-child { border-bottom: 0; }
     .table td { display: flex; justify-content: space-between; gap: 12px; padding: 4px 2px; border: 0; }
     .table td[data-label]::before { content: attr(data-label); color: var(--text-faint); font-size: 12px; font-weight: 700; text-transform: uppercase; }
-    .table__actions { justify-content: flex-start; padding-top: 8px !important; }
+    .table__actions { width: 100%; padding-top: 8px !important; }
+    .row-actions { flex-wrap: wrap; justify-content: flex-start; }
 }
 
 /* =====================================================================
@@ -1114,3 +1116,47 @@ button.login { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
     .settings__picture { order: -1; }
     .settings__avatar { width: 84px; height: 84px; font-size: 36px; }
 }
+
+/* Strony błędów (403 / 404 / 500) */
+.error__code { margin: 4px 0 2px; text-align: center; font-size: 96px; font-weight: 900; line-height: 1; letter-spacing: 2px; color: var(--yellow); text-shadow: 0 4px 18px rgb(8 28 46 / 35%); }
+.error__btn { display: grid; place-items: center; margin-top: 18px; text-decoration: none; }
+
+/* Prognozy w panelu (KAN-27) */
+.shell__head--row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.shell__crumb { display: inline-block; margin-bottom: 6px; color: var(--yellow); font-size: 13px; font-weight: 700; text-decoration: none; }
+.shell__crumb:hover { text-decoration: underline; }
+.notice { margin: 10px 0 0; padding: 8px 12px; border-radius: var(--radius-sm); background: rgb(255 201 51 / 16%); box-shadow: inset 0 0 0 1px rgb(255 201 51 / 35%); font-size: 13.5px; }
+.nowrap { white-space: nowrap; }
+.badge--lock { margin-left: 4px; background: rgb(255 255 255 / 16%); }
+.badge--create, .badge--update { background: rgb(110 172 201 / 30%); }
+.badge--lock, .badge--unlock { background: rgb(255 255 255 / 16%); }
+.toolbar input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: .8; }
+
+.fc-form { display: flex; flex-direction: column; gap: 16px; }
+.fc-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.fc-form__wide { grid-column: 1 / -1; }
+.fc-form select.field__input option { background: var(--ocean-4); color: #fff; }
+.fc-form input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: .8; }
+.fc-lock { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: var(--radius-sm); background: rgb(255 255 255 / 8%); cursor: pointer; }
+.fc-lock input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--yellow); flex: none; }
+.fc-lock span { display: flex; flex-direction: column; gap: 2px; }
+.fc-lock small { color: var(--text-dim); font-size: 13px; }
+.fc-form__actions { display: flex; align-items: center; gap: 14px; }
+@media (max-width: 600px) { .fc-form__grid { grid-template-columns: 1fr; } }
+
+/* Tło panelu admina i ustawień: niebo + krajobraz (jak okienko miejscowości), panele ze szkła */
+.shell-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.shell-bg .scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shell { position: relative; z-index: 1; }
+
+.layout-shell .glass {
+    background: rgb(19 62 98 / 46%);
+    border: 1px solid rgb(255 255 255 / 22%);
+    box-shadow: 0 8px 32px rgb(8 28 46 / 22%), inset 0 1px 0 rgb(255 255 255 / 20%);
+    backdrop-filter: blur(18px) saturate(1.35);
+    -webkit-backdrop-filter: blur(18px) saturate(1.35);
+}
+.layout-shell .topbar__left, .layout-shell .account-menu__panel { background: rgb(19 62 98 / 70%); }
+.layout-shell a.stat:hover { background: rgb(19 62 98 / 62%); }
+.layout-shell .table tbody tr:hover { background: rgb(255 255 255 / 8%); }
+.layout-shell .shell__title, .layout-shell .shell__lead, .layout-shell .shell__who { text-shadow: 0 1px 8px rgb(8 28 46 / 45%); }

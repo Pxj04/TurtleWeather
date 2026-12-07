@@ -1,0 +1,124 @@
+{% extends 'admin/_layout.html.twig' %}
+{% import 'admin/_list.html.twig' as ui %}
+
+{% block title %}{{ 'admin.forecasts.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block admin_content %}
+    <header class="shell__head shell__head--row">
+        <div>
+            <h1 class="shell__title">{{ 'admin.forecasts.title'|trans }}</h1>
+        </div>
+        <a class="btn" href="{{ path('admin_forecast_new', list.params) }}">+ {{ 'admin.forecasts.new'|trans }}</a>
+    </header>
+
+    {# Wyszukiwanie i filtry (WF-37) #}
+    <form class="toolbar glass" method="get" action="{{ path('admin_forecasts') }}" role="search">
+        <div class="toolbar__search">
+            <label class="visually-hidden" for="fc-q">{{ 'admin.forecasts.search'|trans }}</label>
+            <svg class="toolbar__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input class="toolbar__input" id="fc-q" type="search" name="q" value="{{ list.search }}" placeholder="{{ 'admin.forecasts.search'|trans }}">
+        </div>
+        <label class="visually-hidden" for="fc-day">{{ 'admin.forecasts.filter.day'|trans }}</label>
+        <input class="toolbar__select" id="fc-day" type="date" name="day" value="{{ list.filter('day') }}" title="{{ 'admin.forecasts.filter.day'|trans }}">
+        <label class="visually-hidden" for="fc-country">{{ 'admin.forecasts.col.country'|trans }}</label>
+        <select class="toolbar__select" id="fc-country" name="country">
+            <option value="">{{ 'admin.forecasts.filter.all_countries'|trans }}</option>
+            {% for c in countries %}
+                <option value="{{ c.value }}" {{ list.filter('country') == c.value ? 'selected' }}>{{ ('country.' ~ c.value)|trans }}</option>
+            {% endfor %}
+        </select>
+        <label class="visually-hidden" for="fc-station">{{ 'admin.forecasts.col.station'|trans }}</label>
+        <select class="toolbar__select" id="fc-station" name="station">
+            <option value="">{{ 'admin.forecasts.filter.all_stations'|trans }}</option>
+            {% for s in stations %}
+                <option value="{{ s.id }}" {{ list.filter('station') == s.id ~ '' ? 'selected' }}>{{ s.country.value }} · {{ s.name }}</option>
+            {% endfor %}
+        </select>
+        <label class="visually-hidden" for="fc-source">{{ 'admin.forecasts.col.source'|trans }}</label>
+        <select class="toolbar__select" id="fc-source" name="source">
+            <option value="">{{ 'admin.forecasts.filter.all_sources'|trans }}</option>
+            {% for s in sources %}
+                <option value="{{ s.value }}" {{ list.filter('source') == s.value ? 'selected' }}>{{ ('source.' ~ s.value)|trans }}</option>
+            {% endfor %}
+        </select>
+        <label class="visually-hidden" for="fc-locked">{{ 'admin.forecasts.col.locked'|trans }}</label>
+        <select class="toolbar__select" id="fc-locked" name="locked">
+            <option value="">{{ 'admin.forecasts.filter.any_lock'|trans }}</option>
+            <option value="yes" {{ list.filter('locked') == 'yes' ? 'selected' }}>{{ 'admin.forecasts.filter.locked'|trans }}</option>
+            <option value="no" {{ list.filter('locked') == 'no' ? 'selected' }}>{{ 'admin.forecasts.filter.unlocked'|trans }}</option>
+        </select>
+        <input type="hidden" name="sort" value="{{ list.sort }}">
+        <input type="hidden" name="dir" value="{{ list.direction }}">
+        <button class="btn" type="submit">{{ 'admin.list.filter'|trans }}</button>
+        {% if list.search or list.filters is not empty %}
+            <a class="toolbar__reset" href="{{ path('admin_forecasts') }}">{{ 'admin.list.reset'|trans }}</a>
+        {% endif %}
+    </form>
+
+    <section class="card glass">
+        {% if page.items is empty %}
+            <p class="empty">{{ 'admin.forecasts.empty'|trans }}</p>
+        {% else %}
+            <div class="table-wrap">
+                <table class="table">
+                    <caption class="visually-hidden">{{ 'admin.forecasts.title'|trans }}</caption>
+                    <thead>
+                        <tr>
+                            {{ ui.sort('admin.forecasts.col.time', 'forecastAt', list, 'admin_forecasts') }}
+                            {{ ui.sort('admin.forecasts.col.station', 'station', list, 'admin_forecasts') }}
+                            <th scope="col">{{ 'admin.forecasts.col.weather'|trans }}</th>
+                            {{ ui.sort('admin.forecasts.col.temp', 'temperature', list, 'admin_forecasts') }}
+                            <th scope="col">{{ 'admin.forecasts.col.wind_rain'|trans }}</th>
+                            {{ ui.sort('admin.forecasts.col.source', 'source', list, 'admin_forecasts') }}
+                            <th scope="col"><span class="visually-hidden">{{ 'admin.users.col.actions'|trans }}</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set back = list.params|merge({page: page.page}) %}
+                        {% for f in page.items %}
+                            <tr>
+                                <td data-label="{{ 'admin.forecasts.col.time'|trans }}" class="nowrap">
+                                    {{ f.forecastAt|date('d.m.Y H:i', 'UTC') }} <small class="table__muted">UTC</small>
+                                </td>
+                                <td data-label="{{ 'admin.forecasts.col.station'|trans }}">
+                                    <b>{{ f.station.name }}</b> <small class="table__muted">{{ f.station.country.value }} · {{ f.station.code }}</small>
+                                </td>
+                                <td data-label="{{ 'admin.forecasts.col.weather'|trans }}" class="nowrap">
+                                    <span aria-hidden="true">{{ f.condition.emoji }}</span> {{ f.condition.translationKey|trans }}
+                                </td>
+                                <td data-label="{{ 'admin.forecasts.col.temp'|trans }}" class="nowrap">
+                                    <b>{{ f.temperature|number_format(1, ',') }}°C</b>
+                                    <small class="table__muted">({{ f.feelsLike|number_format(1, ',') }}°)</small>
+                                </td>
+                                <td data-label="{{ 'admin.forecasts.col.wind_rain'|trans }}" class="nowrap table__muted">
+                                    {{ f.windSpeed|number_format(0) }} km/h · {{ f.precipitation|number_format(1, ',') }} mm
+                                </td>
+                                <td data-label="{{ 'admin.forecasts.col.source'|trans }}" class="nowrap">
+                                    <span class="src src--{{ f.source.value }}">{{ ('source.' ~ f.source.value)|trans }}</span>
+                                    {% if f.locked %}<span class="badge badge--lock" title="{{ 'admin.forecasts.locked_hint'|trans }}">🔒 {{ 'admin.forecasts.filter.locked'|trans }}</span>{% endif %}
+                                </td>
+                                <td class="table__actions">
+                                    <div class="row-actions">
+                                    {% set token = csrf_token('admin-forecast-' ~ f.id) %}
+                                    <a class="act" href="{{ path('admin_forecast_edit', back|merge({id: f.id})) }}">{{ 'admin.forecasts.action.edit'|trans }}</a>
+                                    <form method="post" action="{{ path('admin_forecast_lock', back|merge({id: f.id})) }}">
+                                        <input type="hidden" name="_token" value="{{ token }}">
+                                        <button class="act" type="submit">{{ (f.locked ? 'admin.forecasts.action.unlock' : 'admin.forecasts.action.lock')|trans }}</button>
+                                    </form>
+                                    {# Usunięcie zawsze z potwierdzeniem (WF-38) #}
+                                    <form method="post" action="{{ path('admin_forecast_delete', back|merge({id: f.id})) }}"
+                                          data-turbo-confirm="{{ 'admin.forecasts.confirm.delete'|trans({'%station%': f.station.name, '%time%': f.forecastAt|date('d.m.Y H:i', 'UTC')}) }}">
+                                        <input type="hidden" name="_token" value="{{ token }}">
+                                        <button class="act act--danger" type="submit">{{ 'admin.users.action.delete'|trans }}</button>
+                                    </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+        {{ ui.pagination(page, list, 'admin_forecasts') }}
+    </section>
+{% endblock %}

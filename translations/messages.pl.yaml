@@ -214,6 +214,7 @@ admin:
         label: Sekcje panelu
         dashboard: Pulpit
         users: Użytkownicy
+        forecasts: Prognozy
         history: Historia zmian
     error:
         csrf: Sesja wygasła — spróbuj ponownie.
@@ -278,6 +279,66 @@ admin:
             deleted: Konto zostało usunięte.
         error:
             self: Nie możesz zmienić roli, zablokować ani usunąć własnego konta.
+    forecasts:
+        title: Prognozy
+        new: Dodaj prognozę
+        edit: Edytuj prognozę
+        create: Dodaj prognozę
+        save: Zapisz zmiany
+        cancel: Anuluj
+        search: Szukaj stacji (nazwa lub kod)…
+        empty: Brak prognoz dla wybranych filtrów.
+        locked_hint: Import z OpenWeatherMap i generator nie nadpiszą tej prognozy.
+        current_source: "Obecne źródło:"
+        updated: ostatnia zmiana
+        becomes_manual: Po zapisaniu źródłem prognozy będzie „administrator”.
+        col:
+            time: Godzina
+            station: Stacja
+            country: Kraj
+            weather: Pogoda
+            temp: Temp. (odczuwalna)
+            wind_rain: Wiatr · opady
+            source: Źródło
+            locked: Blokada
+        filter:
+            day: Dzień (UTC)
+            all_countries: Wszystkie kraje
+            all_stations: Wszystkie stacje
+            all_sources: Każde źródło
+            any_lock: Z blokadą i bez
+            locked: Zablokowana
+            unlocked: Niezablokowana
+        field:
+            station: Stacja pomiarowa
+            station_placeholder: Wybierz stację…
+            forecast_at: Godzina prognozy (UTC)
+            condition: Stan nieba
+            temperature: Temperatura (°C)
+            feels_like: Temperatura odczuwalna (°C)
+            wind: Wiatr (km/h)
+            precipitation: Opady (mm / 3 h)
+            humidity: Wilgotność (%)
+            pressure: Ciśnienie (hPa)
+            locked: Zablokuj prognozę
+        help:
+            forecast_at: Prognozy są co 3 godziny — 00:00, 03:00, 06:00 … 21:00 UTC.
+            locked: Import z OpenWeatherMap i generator pogody nie nadpiszą tej prognozy.
+        action:
+            edit: Edytuj
+            lock: Zablokuj
+            unlock: Odblokuj
+        confirm:
+            delete: Usunąć prognozę dla stacji %station% na %time% UTC?
+        flash:
+            created: Prognoza została dodana.
+            updated: Prognoza została zapisana.
+            deleted: Prognoza została usunięta.
+            locked: Prognoza została zablokowana — import jej nie nadpisze.
+            unlocked: Prognoza została odblokowana.
+        error:
+            hour: Wybierz pełną godzinę podzielną przez 3 (00:00, 03:00 … 21:00 UTC).
+            duplicate: Ta stacja ma już prognozę na tę godzinę — edytuj istniejącą.
     history:
         title: Historia zmian
         lead: Kto, kiedy i co zmienił w panelu administratora.
@@ -296,5 +357,19 @@ audit:
         user.block: Zablokowanie konta
         user.unblock: Odblokowanie konta
         user.delete: Usunięcie konta
+        forecast.create: Dodanie prognozy
+        forecast.update: Edycja prognozy
+        forecast.delete: Usunięcie prognozy
+        forecast.lock: Zablokowanie prognozy
+        forecast.unlock: Odblokowanie prognozy
     subject:
         user: Użytkownik
+        forecast: Prognoza
+
+error:
+    forbidden:
+        title: Nie masz dostępu
+    not_found:
+        title: Nie ma takiej strony
+    generic:
+        title: Coś poszło nie tak

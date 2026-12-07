@@ -214,6 +214,7 @@ admin:
         label: Panel sections
         dashboard: Dashboard
         users: Users
+        forecasts: Forecasts
         history: Change history
     error:
         csrf: Your session expired — please try again.
@@ -278,6 +279,66 @@ admin:
             deleted: Account deleted.
         error:
             self: You can't change the role of, block or delete your own account.
+    forecasts:
+        title: Forecasts
+        new: Add forecast
+        edit: Edit forecast
+        create: Add forecast
+        save: Save changes
+        cancel: Cancel
+        search: Search station (name or code)…
+        empty: No forecasts for the selected filters.
+        locked_hint: The OpenWeatherMap import and the generator won't overwrite this forecast.
+        current_source: "Current source:"
+        updated: last change
+        becomes_manual: After saving, the forecast source will be "administrator".
+        col:
+            time: Time
+            station: Station
+            country: Country
+            weather: Weather
+            temp: Temp. (feels like)
+            wind_rain: Wind · precipitation
+            source: Source
+            locked: Lock
+        filter:
+            day: Day (UTC)
+            all_countries: All countries
+            all_stations: All stations
+            all_sources: Any source
+            any_lock: Locked or not
+            locked: Locked
+            unlocked: Not locked
+        field:
+            station: Measuring station
+            station_placeholder: Choose a station…
+            forecast_at: Forecast time (UTC)
+            condition: Sky condition
+            temperature: Temperature (°C)
+            feels_like: Feels like (°C)
+            wind: Wind (km/h)
+            precipitation: Precipitation (mm / 3 h)
+            humidity: Humidity (%)
+            pressure: Pressure (hPa)
+            locked: Lock forecast
+        help:
+            forecast_at: Forecasts are every 3 hours — 00:00, 03:00, 06:00 … 21:00 UTC.
+            locked: The OpenWeatherMap import and the weather generator won't overwrite this forecast.
+        action:
+            edit: Edit
+            lock: Lock
+            unlock: Unlock
+        confirm:
+            delete: Delete the forecast for station %station% at %time% UTC?
+        flash:
+            created: Forecast added.
+            updated: Forecast saved.
+            deleted: Forecast deleted.
+            locked: Forecast locked — the import won't overwrite it.
+            unlocked: Forecast unlocked.
+        error:
+            hour: Choose a full hour divisible by 3 (00:00, 03:00 … 21:00 UTC).
+            duplicate: This station already has a forecast for this time — edit the existing one.
     history:
         title: Change history
         lead: Who changed what and when in the admin panel.
@@ -296,5 +357,19 @@ audit:
         user.block: Account blocked
         user.unblock: Account unblocked
         user.delete: Account deleted
+        forecast.create: Forecast added
+        forecast.update: Forecast edited
+        forecast.delete: Forecast deleted
+        forecast.lock: Forecast locked
+        forecast.unlock: Forecast unlocked
     subject:
         user: User
+        forecast: Forecast
+
+error:
+    forbidden:
+        title: Access denied
+    not_found:
+        title: Page not found
+    generic:
+        title: Something went wrong

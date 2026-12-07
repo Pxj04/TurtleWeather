@@ -1,0 +1,13 @@
+{#
+    Wspólna, prosta strona błędu: duży kod (403/404/500…), krótki napis i przycisk powrotu.
+    Parametry: code, key (klucz tłumaczeń error.<key>.title).
+#}
+{% extends 'auth/_layout.html.twig' %}
+
+{% block title %}{{ ('error.' ~ key ~ '.title')|trans }}{% endblock %}
+
+{% block card %}
+    <p class="error__code">{{ code }}</p>
+    <h1 class="auth__title">{{ ('error.' ~ key ~ '.title')|trans }}</h1>
+    <a class="auth__submit error__btn" href="{{ path('app_home') }}">{{ 'auth.back_to_map'|trans }}</a>
+{% endblock %}

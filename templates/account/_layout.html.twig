@@ -17,6 +17,11 @@
         {route: 'app_account_danger', label: 'account.nav.delete', icon: 'M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6', danger: true},
     ] %}
 
+    {# Tło: niebo + krajobraz z tej samej sceny co okienko miejscowości #}
+    <div class="shell-bg" aria-hidden="true">
+        {% include 'components/_scene.html.twig' with {scene: 'plains', condition: 'clouds', night: false} only %}
+    </div>
+
     <div class="shell">
         <aside class="shell__side">
             <div class="shell__who">

@@ -20,10 +20,10 @@
             <span class="stat__value">{{ cities }}</span>
             <span class="stat__label">{{ 'admin.dashboard.cities'|trans }}</span>
         </div>
-        <div class="stat glass">
+        <a class="stat glass" href="{{ path('admin_forecasts') }}">
             <span class="stat__value">{{ forecasts }}</span>
             <span class="stat__label">{{ 'admin.dashboard.forecasts'|trans }}</span>
-        </div>
+        </a>
     </div>
 
     <section class="card glass">
