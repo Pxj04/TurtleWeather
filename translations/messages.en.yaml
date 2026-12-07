@@ -380,3 +380,16 @@ error:
         title: Page not found
     generic:
         title: Something went wrong
+
+ranking:
+    button: Ranking
+    title: Where to warm your shell today?
+    metric: Ranking type
+    country: Country
+    day: Day
+    show: Show ranking
+    change: Change
+    by:
+        warm: Warmest
+        sun: Sunniest
+        wind: Least wind

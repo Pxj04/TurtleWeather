@@ -32,12 +32,14 @@ final class WeatherInterpolator
     }
 
     /**
+     * @param list<Station>|null $active  aktywne stacje (przy wielu miejscowościach naraz pobieramy je raz)
+     *
      * @return list<array{station: Station, distanceKm: float, weight: float}>
      */
-    public function nearestStations(float $lat, float $lng): array
+    public function nearestStations(float $lat, float $lng, ?array $active = null): array
     {
         $candidates = [];
-        foreach ($this->stations->findAllActive() as $station) {
+        foreach ($active ?? $this->stations->findAllActive() as $station) {
             $d = self::distanceKm($lat, $lng, $station->getLatitude(), $station->getLongitude());
             if ($d <= self::RADIUS_KM) {
                 $candidates[] = ['station' => $station, 'distanceKm' => $d];
@@ -97,45 +99,9 @@ final class WeatherInterpolator
 
         $steps = [];
         foreach ($byTime as $timestamp => $rows) {
-            $wSum = 0.0;
-            $acc = ['temperature' => 0.0, 'feelsLike' => 0.0, 'humidity' => 0.0, 'pressure' => 0.0, 'windSpeed' => 0.0, 'precipitation' => 0.0];
-            $best = null;
-            $bestW = -1.0;
-            $sources = [];
-
-            foreach ($rows as $f) {
-                $w = $weights[$f->getStation()->getId()] ?? 0.0;
-                $wSum += $w;
-                $acc['temperature'] += $f->getTemperature() * $w;
-                $acc['feelsLike'] += $f->getFeelsLike() * $w;
-                $acc['humidity'] += $f->getHumidity() * $w;
-                $acc['pressure'] += $f->getPressure() * $w;
-                $acc['windSpeed'] += $f->getWindSpeed() * $w;
-                $acc['precipitation'] += $f->getPrecipitation() * $w;
-                $sources[$f->getSource()->value] = true;
-                if ($w > $bestW) {
-                    $bestW = $w;
-                    $best = $f;
-                }
+            if (($step = self::combine($rows, $weights)) !== null) {
+                $steps[] = ['at' => new \DateTimeImmutable('@'.$timestamp)] + $step;
             }
-
-            if ($wSum <= 0 || $best === null) {
-                continue;
-            }
-
-            // Brak danych z części stacji w danym kroku → normalizujemy wagi do tych, które są.
-            $steps[] = [
-                'at' => (new \DateTimeImmutable('@'.$timestamp)),
-                'temperature' => round($acc['temperature'] / $wSum, 1),
-                'feelsLike' => round($acc['feelsLike'] / $wSum, 1),
-                'humidity' => (int) round($acc['humidity'] / $wSum),
-                'pressure' => (int) round($acc['pressure'] / $wSum),
-                'windSpeed' => round($acc['windSpeed'] / $wSum, 1),
-                'precipitation' => round($acc['precipitation'] / $wSum, 1),
-                // Stan nieba nie da się uśrednić — bierzemy go z najbliższej (najcięższej) stacji.
-                'condition' => $best->getCondition(),
-                'sources' => array_keys($sources),
-            ];
         }
 
         // Pierwszy krok = ten, który obejmuje "teraz" (prognozy są co 3 h).
@@ -145,6 +111,56 @@ final class WeatherInterpolator
         }
 
         return $steps;
+    }
+
+    /**
+     * Jeden krok prognozy dla punktu: średnia ważona prognoz stacji z tej samej godziny (WF-11).
+     *
+     * @param list<Forecast>     $rows
+     * @param array<int, float>  $weights  id stacji => waga
+     *
+     * @return array{temperature: float, feelsLike: float, humidity: int, pressure: int, windSpeed: float, precipitation: float, condition: WeatherCondition, sources: list<string>}|null
+     */
+    public static function combine(array $rows, array $weights): ?array
+    {
+        $wSum = 0.0;
+        $acc = ['temperature' => 0.0, 'feelsLike' => 0.0, 'humidity' => 0.0, 'pressure' => 0.0, 'windSpeed' => 0.0, 'precipitation' => 0.0];
+        $best = null;
+        $bestW = -1.0;
+        $sources = [];
+
+        foreach ($rows as $f) {
+            $w = $weights[$f->getStation()->getId()] ?? 0.0;
+            $wSum += $w;
+            $acc['temperature'] += $f->getTemperature() * $w;
+            $acc['feelsLike'] += $f->getFeelsLike() * $w;
+            $acc['humidity'] += $f->getHumidity() * $w;
+            $acc['pressure'] += $f->getPressure() * $w;
+            $acc['windSpeed'] += $f->getWindSpeed() * $w;
+            $acc['precipitation'] += $f->getPrecipitation() * $w;
+            $sources[$f->getSource()->value] = true;
+            if ($w > $bestW) {
+                $bestW = $w;
+                $best = $f;
+            }
+        }
+
+        if ($wSum <= 0 || $best === null) {
+            return null;
+        }
+
+        // Brak danych z części stacji w danym kroku → normalizujemy wagi do tych, które są.
+        return [
+            'temperature' => round($acc['temperature'] / $wSum, 1),
+            'feelsLike' => round($acc['feelsLike'] / $wSum, 1),
+            'humidity' => (int) round($acc['humidity'] / $wSum),
+            'pressure' => (int) round($acc['pressure'] / $wSum),
+            'windSpeed' => round($acc['windSpeed'] / $wSum, 1),
+            'precipitation' => round($acc['precipitation'] / $wSum, 1),
+            // Stanu nieba nie da się uśrednić — bierzemy go z najbliższej (najcięższej) stacji.
+            'condition' => $best->getCondition(),
+            'sources' => array_keys($sources),
+        ];
     }
 
     /**

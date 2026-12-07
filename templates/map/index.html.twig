@@ -9,6 +9,7 @@
     wind: '<path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 15h15a3 3 0 1 1-3 3"/><path d="M3 12h7"/>',
     warnings: '<path d="M12 4 2.5 20h19Z"/><path d="M12 10v4.5M12 17.5v.01"/>',
     stations: '<circle cx="12" cy="11" r="2"/><path d="M8.5 7.5a5 5 0 0 0 0 7M15.5 7.5a5 5 0 0 1 0 7M5.7 4.7a9 9 0 0 0 0 12.6M18.3 4.7a9 9 0 0 1 0 12.6M12 13v8"/>',
+    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/>',
     chevron: '<path d="m6 9 6 6 6-6"/>',
     areas: '<path d="M4 4h16v16H4z"/><path d="M4 11l6-2 4 5 6-3M10 9V4M14 14l-2 6"/>',
@@ -51,6 +52,7 @@
          data-map-data-url-value="{{ path('app_map_data') }}"
          data-map-borders-url-value="/data/borders.geojson"
          data-map-regions-url-value="/data/regions.geojson"
+         data-map-ranking-url-value="{{ path('app_ranking_panel') }}"
          data-map-panel-url-value="{{ path('app_city_panel', {id: 0})|replace({'/0/': '/__ID__/'}) }}"
          data-map-locale-value="{{ locale }}"
          data-map-city-value="{{ city ? city.id : 0 }}"
@@ -64,7 +66,8 @@
         {# ---------- Mapa (Leaflet + OpenStreetMap) ---------- #}
         <div class="map-app__map" data-map-target="map" role="application" aria-label="{{ 'map.title'|trans }}"></div>
 
-        {# ---------- Wybór kraju ---------- #}
+        {# ---------- Wybór kraju + ranking (SRS 3.6) ---------- #}
+        <div class="map-tools">
         <div class="country" data-map-target="countryBox">
             <button type="button" class="country__btn glass" data-action="map#toggleCountryMenu"
                     aria-haspopup="true" aria-expanded="false" aria-controls="country-menu" data-map-target="countryToggle">
@@ -81,6 +84,11 @@
                     </li>
                 {% endfor %}
             </ul>
+        </div>
+        <button type="button" class="country__btn glass" data-action="map#openRanking">
+            {{ ui.icon(icons.trophy) }}
+            <span>{{ 'ranking.button'|trans }}</span>
+        </button>
         </div>
 
         {# ---------- Panel warstw (prawa strona) ---------- #}

@@ -281,6 +281,7 @@ export default class extends Controller {
         bordersUrl: String,
         regionsUrl: String,
         panelUrl: String,
+        rankingUrl: String,
         locale: String,
         city: Number,
         cityLat: Number,
@@ -1012,6 +1013,18 @@ export default class extends Controller {
         const url = new URL(window.location.href);
         url.searchParams.set('city', id);
         window.history.replaceState(window.history.state, '', url);
+    }
+
+    /** Ranking (SRS 3.6) w tym samym okienku co pogoda miasta — dla kraju wybranego na mapie. */
+    openRanking() {
+        this.closeCity();
+        this.cityPanelTarget.hidden = false;
+        this.frameTarget.setAttribute('src', `${this.rankingUrlValue}?country=${this.country}`);
+    }
+
+    /** Kliknięcie miasta w rankingu = jak wybór z wyszukiwarki. */
+    pickCity({ params }) {
+        this.selectCity({ preventDefault() {}, detail: params });
     }
 
     onFrameLoad() {

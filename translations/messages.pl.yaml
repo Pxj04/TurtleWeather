@@ -380,3 +380,16 @@ error:
         title: Nie ma takiej strony
     generic:
         title: Coś poszło nie tak
+
+ranking:
+    button: Ranking
+    title: Gdzie dziś wygrzać skorupę?
+    metric: Rodzaj rankingu
+    country: Kraj
+    day: Dzień
+    show: Pokaż ranking
+    change: Zmień
+    by:
+        warm: Najcieplej
+        sun: Najwięcej słońca
+        wind: Najmniej wiatru

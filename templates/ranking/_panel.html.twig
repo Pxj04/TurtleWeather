@@ -1,0 +1,84 @@
+{#
+    Ranking „Gdzie dziś wygrzać skorupę?” (WF-19, WF-20) — okienko na mapie (turbo-frame).
+    1) ekran wyboru: rodzaj rankingu (karty z żółwiem), kraj (mapka), dzień (kalendarz),
+    2) lista 10 miejscowości; kliknięcie miasta otwiera jego pogodę.
+#}
+{% set locale = app.request.locale %}
+{% set q = {metric: metric, country: country.value, day: day} %}
+{% set turtles = {warm: {condition: 'clear', temp: 32}, sun: {condition: 'clear', temp: 18}, wind: {condition: 'wind', temp: 12}} %}
+<turbo-frame id="city-panel">
+    <div class="rank">
+        <div class="rank__bg" aria-hidden="true">
+            {% include 'components/_scene.html.twig' with {scene: 'plains', condition: 'clouds', night: false} only %}
+        </div>
+
+        {% if rows is null %}
+            <form class="pick" method="get" action="{{ path('app_ranking_panel') }}">
+                <input type="hidden" name="show" value="1">
+                <h2 class="rank__title">{{ 'ranking.title'|trans }}</h2>
+
+                <p class="pick__label" id="pick-metric">{{ 'ranking.metric'|trans }}</p>
+                <div class="pick-cards" role="radiogroup" aria-labelledby="pick-metric">
+                    {% for m in ['warm', 'sun', 'wind'] %}
+                        <label class="pick-card" style="--i: {{ loop.index0 }}">
+                            <input type="radio" name="metric" value="{{ m }}" class="visually-hidden" {{ m == metric ? 'checked' }}>
+                            <span class="pick-card__body">
+                                <span class="pick-card__turtle">{% include 'components/turtle/_mascot.html.twig' with turtles[m]|merge({size: 64}) only %}</span>
+                                <span class="pick-card__label">{{ ('ranking.by.' ~ m)|trans }}</span>
+                            </span>
+                        </label>
+                    {% endfor %}
+                </div>
+
+                <p class="pick__label" id="pick-country">{{ 'ranking.country'|trans }}</p>
+                <div role="radiogroup" aria-labelledby="pick-country">
+                    {% include 'ranking/_shapes.html.twig' with {selected: country.value} only %}
+                </div>
+
+                <p class="pick__label" id="pick-day">{{ 'ranking.day'|trans }}</p>
+                <div class="pick-days" role="radiogroup" aria-labelledby="pick-day">
+                    {% for d in days %}
+                        <label class="cal">
+                            <input type="radio" name="day" value="{{ loop.index0 }}" class="visually-hidden" {{ loop.index0 == day ? 'checked' }}>
+                            <span class="cal__page">
+                                <span class="cal__wd">{{ loop.first ? 'city.today'|trans : ('weekday.' ~ d|date('N'))|trans }}</span>
+                                <span class="cal__num">{{ d|date('j') }}</span>
+                            </span>
+                        </label>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn pick__go">{{ 'ranking.show'|trans }}</button>
+            </form>
+        {% else %}
+            <div class="rank__result">
+                <a class="rank__back" href="{{ path('app_ranking_panel', q) }}">← {{ 'ranking.change'|trans }}</a>
+                <h2 class="rank__title">{{ ('ranking.by.' ~ metric)|trans }}</h2>
+                <p class="rank__meta">{{ ('country.' ~ country.value)|trans }} · {{ day == 0 ? 'city.today'|trans : ('weekday.' ~ days[day]|date('N'))|trans }} {{ days[day]|date('j.m') }}</p>
+
+                {% if rows is empty %}
+                    <p class="rank__empty">{{ 'city.no_forecast'|trans }}</p>
+                {% else %}
+                    <ol class="rank__list">
+                        {% for r in rows %}
+                            <li>
+                                <button type="button" class="rank__item" data-action="map#pickCity"
+                                        data-map-id-param="{{ r.city.id }}" data-map-lat-param="{{ r.city.latitude }}"
+                                        data-map-lng-param="{{ r.city.longitude }}" data-map-country-param="{{ r.city.country.value }}">
+                                    <span class="rank__pos">{{ loop.index }}</span>
+                                    <span class="rank__name">{{ r.city.name(locale) }}</span>
+                                    <span class="rank__value">
+                                        <span aria-hidden="true">{{ r.condition.emoji }}</span>
+                                        {%- if metric == 'sun' %} {{ r.sunHours }} h
+                                        {%- elseif metric == 'wind' %} {{ r.avgWind|wind }} {{ wind_unit() }}
+                                        {%- else %} {{ r.maxTemp|temp }}°{% endif -%}
+                                    </span>
+                                </button>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</turbo-frame>
