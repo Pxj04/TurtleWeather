@@ -42,7 +42,7 @@
         warningLevel: 'warning.level'|trans,
         loadError: 'map.load_error'|trans,
         disclaimer: 'map.disclaimer'|trans,
-        legendValue: {temp: 'map.legend_value.temp'|trans, rain: 'map.legend_value.rain'|trans, wind: 'map.legend_value.wind'|trans},
+        legendValue: {temp: 'map.legend_value.temp'|trans({'%unit%': temp_unit()}), rain: 'map.legend_value.rain'|trans, wind: 'map.legend_value.wind'|trans({'%unit%': wind_unit()})},
         countries: {PL: 'country.PL'|trans, CZ: 'country.CZ'|trans, GR: 'country.GR'|trans},
         warn: {header: 'warn.header'|trans, level: 'warn.level'|trans, active: 'warn.active'|trans, upcoming: 'warn.upcoming'|trans, from: 'warn.from'|trans, until: 'warn.until'|trans, content: 'warn.content'|trans},
     } %}
@@ -56,6 +56,7 @@
          data-map-city-value="{{ city ? city.id : 0 }}"
          {% if city %}data-map-city-lat-value="{{ city.latitude }}" data-map-city-lng-value="{{ city.longitude }}" data-map-city-country-value="{{ city.country.value }}"{% endif %}
          data-map-i18n-value="{{ i18n|json_encode }}"
+         {% if app.user %}data-map-temp-unit-value="{{ app.user.tempUnit }}" data-map-wind-unit-value="{{ app.user.windUnit }}"{% endif %}
          data-action="city:select@window->map#selectCity keydown.esc@window->map#closeMenus click@window->map#outsideClick">
 
         <h1 class="visually-hidden">{{ 'map.title'|trans }}</h1>

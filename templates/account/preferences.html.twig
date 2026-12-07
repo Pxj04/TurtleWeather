@@ -1,0 +1,26 @@
+{% extends 'account/_layout.html.twig' %}
+
+{% form_theme form 'form/_glass_theme.html.twig' %}
+
+{% block title %}{{ 'account.nav.prefs'|trans }} · {{ parent() }}{% endblock %}
+
+{% block settings_class %} settings--compact{% endblock %}
+
+{% block settings %}
+    <h1 class="settings__title">{{ 'account.nav.prefs'|trans }}</h1>
+    <div class="settings__body">
+        {{ form_start(form, {attr: {class: 'auth__form settings__form', novalidate: 'novalidate'}}) }}
+            {% for field in [form.tempUnit, form.windUnit, form.locale] %}
+                <div class="pref" role="radiogroup" aria-labelledby="{{ field.vars.id }}_label">
+                    <span class="pref__label" id="{{ field.vars.id }}_label">{{ field.vars.label|trans }}</span>
+                    <div class="pref__opts">
+                        {% for opt in field %}
+                            <label class="pref__opt">{{ form_widget(opt) }}<span>{{ opt.vars.label }}</span></label>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn pref__save">{{ 'account.prefs.save'|trans }}</button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

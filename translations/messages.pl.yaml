@@ -79,9 +79,9 @@ map:
     legend_station: stacja pomiarowa
     legend_generated: dane z generatora
     legend_value:
-        temp: temperatura w °C
+        temp: temperatura w %unit%
         rain: opady w mm / 3 h
-        wind: wiatr w km/h
+        wind: wiatr w %unit%
     prev: Poprzednia godzina
     next: Następna godzina
     layer_desc:
@@ -166,10 +166,16 @@ account:
     info: Informacje o koncie
     role: Rola
     your_account: Twoje konto
+    prefs:
+        temp: Temperatura
+        wind: Wiatr
+        locale: Język
+        save: Zapisz
     nav:
         profile: Profil
         password: Hasło
         delete: Usuń konto
+        prefs: Preferencje
     menu:
         settings: Ustawienia
     since: Konto od
@@ -189,6 +195,7 @@ account:
         delete_password: Nieprawidłowe hasło — konto nie zostało usunięte.
     flash:
         password_changed: Hasło zostało zmienione.
+        prefs_saved: Zapisano preferencje.
         deleted: Konto zostało usunięte.
 
 tip:

@@ -79,9 +79,9 @@ map:
     legend_station: measuring station
     legend_generated: generated data
     legend_value:
-        temp: temperature in °C
+        temp: temperature in %unit%
         rain: precipitation in mm / 3 h
-        wind: wind in km/h
+        wind: wind in %unit%
     prev: Previous hour
     next: Next hour
     layer_desc:
@@ -166,10 +166,16 @@ account:
     info: Account details
     role: Role
     your_account: Your account
+    prefs:
+        temp: Temperature
+        wind: Wind
+        locale: Language
+        save: Save
     nav:
         profile: Profile
         password: Password
         delete: Delete account
+        prefs: Preferences
     menu:
         settings: Settings
     since: Member since
@@ -189,6 +195,7 @@ account:
         delete_password: Wrong password — the account was not deleted.
     flash:
         password_changed: Your password has been changed.
+        prefs_saved: Preferences saved.
         deleted: Your account has been deleted.
 
 tip:

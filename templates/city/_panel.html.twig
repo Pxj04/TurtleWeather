@@ -19,9 +19,9 @@
                     {# Aktualna pogoda (WF-05): temperatura po lewej, żółw po prawej #}
                     <div class="now">
                         <div class="now__main">
-                            <div class="now__temp">{{ current.temperature|round }}°</div>
+                            <div class="now__temp">{{ current.temperature|temp }}°</div>
                             <div class="now__cond">{{ current.condition.translationKey|trans }}</div>
-                            <div class="now__feels">{{ 'city.feels_like'|trans }} {{ current.feelsLike|round }}°</div>
+                            <div class="now__feels">{{ 'city.feels_like'|trans }} {{ current.feelsLike|temp }}°</div>
                         </div>
                         <div class="now__turtle">
                             {% include "components/turtle/_mascot.html.twig" with {condition: cond, temp: current.temperature, night: night, size: 150} only %}
@@ -60,7 +60,7 @@
             <div class="gauges">
                 <figure class="gauge">
                     {{ tg.wind(current.windSpeed) }}
-                    <div class="gauge__value">{{ current.windSpeed|round }}<small> km/h</small></div>
+                    <div class="gauge__value">{{ current.windSpeed|wind }}<small> {{ wind_unit() }}</small></div>
                     <figcaption>{{ 'weather.wind'|trans }} · <span>{{ ('gauge.wind.' ~ wind_tier)|trans }}</span></figcaption>
                 </figure>
                 <figure class="gauge">
@@ -93,7 +93,7 @@
                     {% for s in steps %}
                         {% set new_day = not loop.first and s.at|date('G', timezone) < 3 %}
                         <li class="hour{% if loop.first %} hour--now{% endif %}{% if new_day %} hour--newday{% endif %}">
-                            <span class="hour__temp">{{ s.temperature|round }}°</span>
+                            <span class="hour__temp">{{ s.temperature|temp }}°</span>
                             <span class="hour__icon" title="{{ s.condition.translationKey|trans }}">{{ s.condition.emoji }}</span>
                             <span class="hour__rain">{{ s.precipitation > 0 ? s.precipitation|number_format(1, ',') ~ ' mm' : '' }}</span>
                             <span class="hour__time">{{ loop.first ? 'city.now'|trans : s.at|date('H:i', timezone) }}</span>
@@ -113,13 +113,13 @@
                                 {{ d.condition.emoji }}
                                 {% if d.precipitation > 0 %}<small>{{ d.precipitation|number_format(1, ',') }} mm</small>{% endif %}
                             </span>
-                            <span class="day__min">{{ d.min|round }}°</span>
+                            <span class="day__min">{{ d.min|temp }}°</span>
                             <span class="day__bar">
                                 <i class="day__cover day__cover--l" style="width: {{ ((d.min - t_min) / span * 100)|round(1) }}%"></i>
                                 <i class="day__cover day__cover--r" style="width: {{ ((t_max - d.max) / span * 100)|round(1) }}%"></i>
                                 {% if loop.first %}<b class="day__dot" style="left: {{ ((current.temperature - t_min) / span * 100)|round(1) }}%"></b>{% endif %}
                             </span>
-                            <span class="day__max">{{ d.max|round }}°</span>
+                            <span class="day__max">{{ d.max|temp }}°</span>
                         </div>
                     {% endfor %}
                 </div>

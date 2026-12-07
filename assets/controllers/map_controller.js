@@ -42,28 +42,37 @@ const COND_EMOJI = { clear: '☀️', clouds: '☁️', rain: '🌧️', snow: '
 // Indeksy w tablicy wartości z /map/data.json
 const V = { temp: 0, feels: 1, wind: 2, rain: 3, cond: 4, src: 5, hum: 6, pres: 7 };
 
+// Jednostki użytkownika (WF-32) — dane z serwera są zawsze w °C i km/h, przeliczamy tylko do wyświetlenia.
+const UNITS = { temp: 'C', wind: 'kmh' };
+const toTemp = (c) => (UNITS.temp === 'F' ? c * 9 / 5 + 32 : c);
+const toWind = (kmh) => (UNITS.wind === 'ms' ? kmh / 3.6 : kmh);
+const windUnit = () => (UNITS.wind === 'ms' ? 'm/s' : 'km/h');
+
 // Skale kolorów: [wartość, r, g, b, alfa]
 const SCALES = {
     temp: {
-        unit: '°C',
+        get unit() { return UNITS.temp === 'F' ? '°F' : '°C'; },
+        conv: toTemp,
         index: V.temp,
         stops: [[-15, 44, 62, 150, 1], [-5, 59, 111, 182, 1], [0, 89, 165, 201, 1], [5, 159, 211, 168, 1],
             [12, 242, 208, 107, 1], [20, 233, 138, 58, 1], [28, 200, 69, 47, 1], [36, 142, 42, 42, 1]],
-        format: (v) => `${Math.round(v)}°`,
+        format: (v) => `${Math.round(toTemp(v))}°`,
     },
     rain: {
         unit: 'mm/3h',
+        conv: (v) => v,
         index: V.rain,
         stops: [[0, 205, 222, 232, 0.22], [0.2, 150, 200, 225, 0.55], [1, 90, 160, 210, 0.85], [3, 50, 110, 190, 1],
             [6, 40, 60, 150, 1], [10, 110, 40, 140, 1]],
         format: (v) => `${v >= 0.05 ? v.toFixed(1).replace('.0', '') : '0'} mm`,
     },
     wind: {
-        unit: 'km/h',
+        get unit() { return windUnit(); },
+        conv: toWind,
         index: V.wind,
         stops: [[0, 238, 243, 234, 0.25], [10, 191, 227, 194, 0.8], [20, 124, 196, 154, 1], [35, 59, 154, 138, 1],
             [50, 34, 87, 107, 1], [70, 90, 40, 110, 1]],
-        format: (v) => `${Math.round(v)} km/h`,
+        format: (v) => `${Math.round(toWind(v))} ${windUnit()}`,
     },
 };
 
@@ -278,9 +287,13 @@ export default class extends Controller {
         cityLng: Number,
         cityCountry: String,
         i18n: Object,
+        tempUnit: { type: String, default: 'C' },
+        windUnit: { type: String, default: 'kmh' },
     };
 
     async connect() {
+        UNITS.temp = this.tempUnitValue;
+        UNITS.wind = this.windUnitValue;
         this.layer = 'temp';
         this.areas = false;
         this.regions = [];
@@ -669,9 +682,9 @@ export default class extends Controller {
             const grad = s.stops.map(([v, r, g, b, a]) => `rgba(${r},${g},${b},${Math.max(a, 0.2)}) ${((v - min) / (max - min)) * 100}%`).join(',');
             bar.style.background = `linear-gradient(90deg, ${grad})`;
             const fmt = (v) => (Math.abs(v) < 10 && !Number.isInteger(v) ? v.toFixed(1) : Math.round(v));
-            li.querySelector('[data-legend-min]').textContent = `${fmt(min)}`;
+            li.querySelector('[data-legend-min]').textContent = `${fmt(s.conv(min))}`;
             li.querySelector('[data-legend-mid]').textContent = s.unit;
-            li.querySelector('[data-legend-max]').textContent = `${fmt(max)}`;
+            li.querySelector('[data-legend-max]').textContent = `${fmt(s.conv(max))}`;
         });
     }
 
@@ -933,11 +946,11 @@ export default class extends Controller {
 
         const html = `<div class="pp pp--point">
             <div class="pp__time">${esc(this.formatTime(this.steps[this.step]))}</div>
-            <div class="pp__main"><span class="pp__temp">${Math.round(avg(V.temp))}°</span>
+            <div class="pp__main"><span class="pp__temp">${Math.round(toTemp(avg(V.temp)))}°</span>
               <span class="pp__icon">${COND_EMOJI[best[V.cond]] || ''}</span><span class="pp__cond"><b>${esc(t.conditions[best[V.cond]] || '')}</b>
-              <small>${esc(t.feelsLike)} ${Math.round(avg(V.feels))}°</small></span></div>
+              <small>${esc(t.feelsLike)} ${Math.round(toTemp(avg(V.feels)))}°</small></span></div>
             <div class="pp__stats">
-              ${stat('<path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 15h15a3 3 0 1 1-3 3"/><path d="M3 12h7"/>', `${Math.round(avg(V.wind))} km/h`, t.wind)}
+              ${stat('<path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 15h15a3 3 0 1 1-3 3"/><path d="M3 12h7"/>', `${Math.round(toWind(avg(V.wind)))} ${windUnit()}`, t.wind)}
               ${stat('<path d="M4 12a8 8 0 0 1 16 0Z"/><path d="M12 12v7a2 2 0 0 1-4 0"/>', `${avg(V.rain).toFixed(1).replace('.', ',')} mm`, t.precipitation)}
               ${stat('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/>', `${Math.round(avg(V.hum))}%`, t.humidity)}
               ${stat('<circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M8 5.5 7 4M16 5.5 17 4"/>', `${Math.round(avg(V.pres))} hPa`, t.pressure)}

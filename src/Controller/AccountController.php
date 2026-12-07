@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Form\ChangePasswordFormType;
+use App\Form\PreferencesFormType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -18,9 +19,10 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 /**
  * Ustawienia konta (jak na GitHubie): menu sekcji po lewej, treść wybranej sekcji po prawej.
  *  - Profil:       informacje o koncie
+ *  - Preferencje:  jednostki i język (WF-32)
  *  - Hasło:        zmiana hasła (WF-27)
  *  - Usuń konto:   usunięcie konta (WF-27)
- * Kolejne sekcje z KAN-19 (jednostki i język, żółw, klucz API) dopisujemy w account/_layout.html.twig.
+ * Sekcje z innych ticketów (żółw, klucz API) dopisujemy w account/_layout.html.twig.
  */
 #[Route('/{_locale}/account', requirements: ['_locale' => 'pl|en'])]
 #[IsGranted('ROLE_USER')]
@@ -30,6 +32,27 @@ final class AccountController extends AbstractController
     public function profile(): Response
     {
         return $this->render('account/profile.html.twig');
+    }
+
+    /** Jednostki i język (WF-32). */
+    #[Route('/preferences', name: 'app_account_preferences', methods: ['GET', 'POST'])]
+    public function preferences(Request $request, EntityManagerInterface $em): Response
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+
+        $form = $this->createForm(PreferencesFormType::class, $user);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->flush();
+            $this->addFlash('success', 'account.flash.prefs_saved');
+
+            // Strona od razu w wybranym języku.
+            return $this->redirectToRoute('app_account_preferences', ['_locale' => $user->getLocale()], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('account/preferences.html.twig', ['form' => $form]);
     }
 
     #[Route('/password', name: 'app_account_password', methods: ['GET', 'POST'])]
