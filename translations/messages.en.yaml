@@ -174,8 +174,28 @@ account:
     nav:
         profile: Profile
         password: Password
+        api_key: API key
         delete: Delete account
         prefs: Preferences
+    api_key:
+        lead: "An API key raises your public API rate limit from %anon% to %key% requests per hour."
+        active: Active key
+        none: You don't have an API key yet.
+        generate: Generate API key
+        regenerate: Regenerate
+        revoke: Revoke key
+        copy: Copy
+        copied: Copied!
+        once_title: Save this key now.
+        once_text: For security reasons, the full key won't be shown again.
+        confirm_regenerate: Generate a new API key? Your current key will stop working.
+        confirm_revoke: Revoke your API key? Clients using it will lose the higher rate limit.
+        usage_title: How to use your key
+        usage_text: Pass the key in the X-API-Key HTTP header.
+        flash:
+            generated: New API key generated.
+            regenerated: New API key generated. The previous key has been revoked.
+            revoked: API key revoked.
     menu:
         settings: Settings
     since: Member since

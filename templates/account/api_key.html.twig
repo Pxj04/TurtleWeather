@@ -1,0 +1,64 @@
+{% extends 'account/_layout.html.twig' %}
+
+{% block title %}{{ 'account.nav.api_key'|trans }} · {{ parent() }}{% endblock %}
+
+{% block settings %}
+    {% set user = app.user %}
+    <h1 class="settings__title">{{ 'account.nav.api_key'|trans }}</h1>
+
+    <div class="settings__body apikey">
+        <p class="apikey__lead">
+            {{ 'account.api_key.lead'|trans({'%anon%': limitAnon, '%key%': limitKey}) }}
+        </p>
+
+        {% if newKey %}
+            <div class="apikey__once" role="status"
+                 data-controller="copy"
+                 data-copy-text-value="{{ newKey }}"
+                 data-copy-done-value="{{ 'account.api_key.copied'|trans }}">
+                <p class="apikey__once-warn"><strong>{{ 'account.api_key.once_title'|trans }}</strong> {{ 'account.api_key.once_text'|trans }}</p>
+                <div class="apikey__row">
+                    <code class="apikey__code">{{ newKey }}</code>
+                    <button type="button" class="btn apikey__copy" data-copy-target="button" data-action="copy#copy">
+                        {{ 'account.api_key.copy'|trans }}
+                    </button>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="apikey__box">
+            {% if user.apiKeyPrefix %}
+                <div class="apikey__meta">
+                    <span class="apikey__label">{{ 'account.api_key.active'|trans }}</span>
+                    <code class="apikey__masked">{{ user.apiKeyPrefix }}••••••••••••••••••••</code>
+                </div>
+
+                <div class="apikey__actions">
+                    <form method="post" action="{{ path('app_account_api_key_generate') }}"
+                          data-turbo-confirm="{{ 'account.api_key.confirm_regenerate'|trans }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('api-key-generate') }}">
+                        <button type="submit" class="btn">{{ 'account.api_key.regenerate'|trans }}</button>
+                    </form>
+
+                    <form method="post" action="{{ path('app_account_api_key_revoke') }}"
+                          data-turbo-confirm="{{ 'account.api_key.confirm_revoke'|trans }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('api-key-revoke') }}">
+                        <button type="submit" class="btn apikey__btn-danger">{{ 'account.api_key.revoke'|trans }}</button>
+                    </form>
+                </div>
+            {% else %}
+                <p class="apikey__empty">{{ 'account.api_key.none'|trans }}</p>
+                <form method="post" action="{{ path('app_account_api_key_generate') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('api-key-generate') }}">
+                    <button type="submit" class="btn">{{ 'account.api_key.generate'|trans }}</button>
+                </form>
+            {% endif %}
+        </div>
+
+        <div class="apikey__usage">
+            <h2 class="apikey__sub">{{ 'account.api_key.usage_title'|trans }}</h2>
+            <p class="apikey__hint">{{ 'account.api_key.usage_text'|trans }}</p>
+            <pre class="apikey__pre"><code>curl -H "X-API-Key: {{ user.apiKeyPrefix ? user.apiKeyPrefix ~ '…' : 'tw_...' }}" {{ url('app_root') }}api/cities</code></pre>
+        </div>
+    </div>
+{% endblock %}
