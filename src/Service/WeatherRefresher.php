@@ -24,11 +24,12 @@ final class WeatherRefresher
         private readonly WeatherGenerator $generator,
         private readonly StationRepository $stations,
         private readonly EntityManagerInterface $em,
+        private readonly AlertEvaluator $alerts,
     ) {
     }
 
     /**
-     * @return array{import: ?array{stationsOk: int, stationsFailed: int, created: int, updated: int, skippedLocked: int, errors: list<string>}, generated: array{stations: int, created: int, replaced: int}, deleted: int}
+     * @return array{import: ?array{stationsOk: int, stationsFailed: int, created: int, updated: int, skippedLocked: int, errors: list<string>}, generated: array{stations: int, created: int, replaced: int}, deleted: int, alerts: array{checked: int, triggered: int, cleaned: int}}
      */
     public function refresh(): array
     {
@@ -46,10 +47,14 @@ final class WeatherRefresher
             ? $this->generator->fillMissing($failed)
             : ['stations' => 0, 'created' => 0, 'replaced' => 0];
 
+        $deleted = $this->cleanup();
+        $alerts = $this->alerts->evaluateAll();
+
         return [
             'import' => $importSummary,
             'generated' => $generated,
-            'deleted' => $this->cleanup(),
+            'deleted' => $deleted,
+            'alerts' => $alerts,
         ];
     }
 

@@ -1,0 +1,62 @@
+{% set notif = notification_menu() %}
+{% set locale = app.request.locale %}
+{% set currentUri = app.request.requestUri %}
+
+<div class="bell-menu" data-controller="account-menu"
+     data-action="keydown.esc@window->account-menu#close click@window->account-menu#outside">
+    <button type="button" class="bell glass" aria-haspopup="true" aria-expanded="false"
+            aria-controls="notif-menu-list"
+            aria-label="{{ 'alerts.bell_label'|trans({'%count%': notif.unread}) }}"
+            data-account-menu-target="button" data-action="account-menu#toggle">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        {% if notif.unread > 0 %}
+            <span class="bell__badge" aria-hidden="true">{{ notif.unread > 99 ? '99+' : notif.unread }}</span>
+        {% endif %}
+    </button>
+
+    <div class="bell-menu__panel glass" id="notif-menu-list" hidden data-account-menu-target="panel">
+        <div class="bell-menu__head">
+            <b>{{ 'alerts.notifications_title'|trans }}</b>
+            {% if notif.unread > 0 %}
+                <form method="post" action="{{ path('app_notifications_read_all') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('notif-read-all') }}">
+                    <input type="hidden" name="returnTo" value="{{ currentUri }}">
+                    <button type="submit" class="bell-menu__readall">{{ 'alerts.mark_all_read'|trans }}</button>
+                </form>
+            {% endif %}
+        </div>
+
+        {% if notif.recent is empty %}
+            <p class="bell-menu__empty">{{ 'alerts.no_notifications'|trans }}</p>
+        {% else %}
+            <ul class="bell-menu__list">
+                {% for n in notif.recent %}
+                    {% set val = n.metric == 'temp' ? (n.measuredValue|temp ~ ' ' ~ temp_unit()) : (n.metric == 'wind' ? (n.measuredValue|wind ~ ' ' ~ wind_unit()) : (n.measuredValue|number_format(1, locale == 'pl' ? ',' : '.') ~ ' mm')) %}
+                    {% set thr = n.metric == 'temp' ? (n.threshold|temp ~ ' ' ~ temp_unit()) : (n.metric == 'wind' ? (n.threshold|wind ~ ' ' ~ wind_unit()) : (n.threshold|number_format(1, locale == 'pl' ? ',' : '.') ~ ' mm')) %}
+                    {% set tz = n.city ? n.city.country.timezone : 'Europe/Warsaw' %}
+                    <li class="bell-item{{ not n.isRead ? ' bell-item--unread' }}">
+                        <a class="bell-item__link" href="{{ n.city ? path('app_home', {city: n.city.id}) : path('app_account_alerts') }}">
+                            <strong class="bell-item__city">{{ n.city ? n.city.name(locale) : '—' }}</strong>
+                            <span class="bell-item__text">
+                                {{ ('alerts.metric.' ~ n.metric)|trans }}: <b>{{ val }}</b>
+                                ({{ ('alerts.op.' ~ n.operator)|trans }} {{ thr }})
+                            </span>
+                            <small class="bell-item__time">{{ n.forecastAt|date('d.m, H:i', tz) }}</small>
+                        </a>
+                        {% if not n.isRead %}
+                            <form method="post" action="{{ path('app_notification_read', {id: n.id}) }}" class="bell-item__mark">
+                                <input type="hidden" name="_token" value="{{ csrf_token('notif-read-' ~ n.id) }}">
+                                <input type="hidden" name="returnTo" value="{{ currentUri }}">
+                                <button type="submit" title="{{ 'alerts.mark_read'|trans }}" aria-label="{{ 'alerts.mark_read'|trans }}">✓</button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <a class="account-menu__item bell-menu__footer" href="{{ path('app_account_alerts') }}">
+            {{ 'alerts.manage_link'|trans }} →
+        </a>
+    </div>
+</div>

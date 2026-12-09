@@ -175,6 +175,7 @@ account:
         profile: Profil
         password: Hasło
         api_key: Klucz API
+        alerts: Alerty i powiadomienia
         delete: Usuń konto
         prefs: Preferencje
     api_key:
@@ -422,3 +423,49 @@ favorites:
     remove_city: "Usuń %city% z ulubionych"
     error:
         limit: Możesz mieć maksymalnie 10 ulubionych miejscowości.
+alerts:
+    lead: Ustaw progi pogodowe dla wybranych miejscowości. Gdy prognoza na najbliższe 24 h przekroczy próg, pojawi się powiadomienie przy dzwonku w górnym pasku.
+    bell_label: "Powiadomienia (nieprzeczytanych: %count%)"
+    add_title: Dodaj nowy alert
+    add_submit: Dodaj alert
+    rules_title: Twoje reguły alertów
+    notifications_title: Powiadomienia
+    manage_link: Zarządzaj alertami
+    no_rules: Nie masz jeszcze żadnych alertów.
+    no_notifications: Brak powiadomień.
+    paused: wstrzymany
+    forecast_for: "Prognoza na"
+    mark_read: Przeczytane
+    mark_all_read: Oznacz wszystkie
+    units_hint: "Wpisz próg w swoich aktualnych jednostkach (%temp%, mm, %wind%)."
+    retention_hint: Powiadomienia starsze niż 30 dni są automatycznie usuwane.
+    confirm_delete: Na pewno usunąć tę regułę alertu?
+    group:
+        favorites: Ulubione miejscowości
+        all: Wszystkie miejscowości
+    field:
+        city: Miejscowość
+        metric: Parametr
+        operator: Warunek
+        threshold: Próg
+    metric:
+        temp: Temperatura
+        precipitation: Opady
+        wind: Wiatr
+    op:
+        lt: poniżej
+        gt: powyżej
+    action:
+        pause: Wstrzymaj
+        resume: Wznów
+        delete: Usuń
+    error:
+        limit: Możesz mieć maksymalnie 20 reguł alertów.
+        invalid: Sprawdź wybrane pola i wartość progu.
+        range: Podana wartość progu jest poza dopuszczalnym zakresem.
+    flash:
+        created: Reguła alertu została dodana.
+        created_triggered: Reguła dodana. Warunek jest już spełniony, pojawiło się nowe powiadomienie!
+        enabled: Reguła alertu została wznowiona.
+        disabled: Reguła alertu została wstrzymana.
+        deleted: Reguła alertu została usunięta.
