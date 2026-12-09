@@ -1279,3 +1279,48 @@ button.login { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
 .apikey__sub { margin: 0 0 6px; font-size: 16px; }
 .apikey__hint { margin: 0 0 8px; color: var(--text-dim); font-size: 14px; }
 .apikey__pre { margin: 0; padding: 12px 14px; border-radius: var(--radius-sm); background: rgb(8 28 46 / 55%); overflow-x: auto; font-size: 13px; }
+/* Ulubione miejscowosci */
+.hero__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-right: 40px; }
+.fav-toggle { flex: none; margin: 0; }
+.fav-btn {
+    display: grid; place-items: center; width: 34px; height: 34px;
+    border: 1px solid rgb(255 255 255 / 26%); border-radius: 50%;
+    background: rgb(19 62 98 / 45%); color: #fff; cursor: pointer;
+    backdrop-filter: blur(6px); transition: background .2s, color .2s, transform .15s var(--ease);
+}
+.fav-btn:hover { background: rgb(255 255 255 / 24%); color: var(--yellow); transform: scale(1.06); }
+.fav-btn.is-active { background: var(--yellow); border-color: var(--yellow); color: var(--ocean-4); }
+.fav-btn.is-active svg { fill: currentColor; }
+
+.fav-bar {
+    position: absolute; z-index: 815; top: 124px; left: var(--gap);
+    width: min(360px, calc(100vw - 24px)); padding: 10px 12px;
+}
+.fav-bar__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.fav-bar__title { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--text-dim); }
+.fav-bar__star { width: 15px; height: 15px; color: var(--yellow); fill: var(--yellow); }
+.fav-bar__count { font-size: 12px; font-weight: 700; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.fav-bar__empty { margin: 0; font-size: 13px; color: var(--text-dim); }
+.fav-bar__list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.fav-chip {
+    display: inline-flex; align-items: center; max-width: 100%;
+    border-radius: 999px; background: rgb(19 62 98 / 52%); border: 1px solid rgb(255 255 255 / 18%);
+    overflow: hidden;
+}
+.fav-chip__go {
+    display: inline-flex; align-items: center; gap: 5px; min-width: 0;
+    padding: 5px 8px 5px 10px; border: 0; background: none; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.fav-chip__go:hover { background: var(--glass-hover); color: var(--yellow); }
+.fav-chip__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+.fav-chip__temp { font-weight: 800; color: var(--yellow); font-variant-numeric: tabular-nums; }
+.fav-chip__rm-form { display: flex; margin: 0; }
+.fav-chip__rm {
+    padding: 4px 8px 4px 4px; border: 0; background: none; font-size: 11px; color: var(--text-dim); cursor: pointer;
+}
+.fav-chip__rm:hover { color: #FF8A80; }
+@media (max-width: 599px) {
+    .fav-bar { width: calc(100vw - 178px); padding: 8px 10px; }
+    .fav-bar__list { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+    .fav-chip { flex: none; }
+}

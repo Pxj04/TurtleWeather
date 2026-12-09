@@ -91,6 +91,10 @@
         </button>
         </div>
 
+        {% if app.user %}
+            {% include 'favorites/_bar.html.twig' with {favorites: favorites, maxFavorites: maxFavorites} %}
+        {% endif %}
+
         {# ---------- Panel warstw (prawa strona) ---------- #}
         <aside class="layers glass" data-map-target="layers" aria-label="{{ 'map.layers'|trans }}">
             <button type="button" class="layers__head" data-action="map#toggleLayers" aria-expanded="true" data-map-target="layersToggle">

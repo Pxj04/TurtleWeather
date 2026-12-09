@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Entity\User;
 use App\Repository\CityRepository;
+use App\Service\FavoriteWeatherService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,10 +21,15 @@ final class HomeController extends AbstractController
      */
     #[Route('/', name: 'app_root')]
     #[Route('/{_locale}', name: 'app_home', requirements: ['_locale' => 'pl|en'])]
-    public function index(Request $request, CityRepository $cities): Response
+    public function index(Request $request, CityRepository $cities, FavoriteWeatherService $favoriteWeather): Response
     {
         $city = $request->query->has('city') ? $cities->find($request->query->getInt('city')) : null;
+        $user = $this->getUser();
 
-        return $this->render('map/index.html.twig', ['city' => $city]);
+        return $this->render('map/index.html.twig', [
+            'city' => $city,
+            'favorites' => $user instanceof User ? $favoriteWeather->summariesFor($user, $request->getLocale()) : [],
+            'maxFavorites' => FavoriteWeatherService::MAX_FAVORITES,
+        ]);
     }
 }

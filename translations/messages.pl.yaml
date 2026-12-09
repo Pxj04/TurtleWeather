@@ -413,3 +413,12 @@ ranking:
         warm: Najcieplej
         sun: Najwięcej słońca
         wind: Najmniej wiatru
+
+favorites:
+    title: Ulubione
+    empty: Wybierz miejscowość i kliknij gwiazdkę, żeby przypiąć ją tutaj.
+    add: Dodaj do ulubionych
+    remove: Usuń z ulubionych
+    remove_city: "Usuń %city% z ulubionych"
+    error:
+        limit: Możesz mieć maksymalnie 10 ulubionych miejscowości.

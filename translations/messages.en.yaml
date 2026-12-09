@@ -413,3 +413,12 @@ ranking:
         warm: Warmest
         sun: Sunniest
         wind: Least wind
+
+favorites:
+    title: Favourites
+    empty: Pick a town and click the star to pin it here.
+    add: Add to favourites
+    remove: Remove from favourites
+    remove_city: "Remove %city% from favourites"
+    error:
+        limit: You can have at most 10 favourite towns.

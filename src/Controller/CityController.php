@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\City;
+use App\Entity\User;
 use App\Entity\WeatherWarning;
 use App\Enum\Country;
 use App\Repository\CityRepository;
@@ -103,9 +104,11 @@ final class CityController extends AbstractController
 
         $night = self::isNight($city);
         $current = $steps[0] ?? null;
+        $user = $this->getUser();
 
         return $this->render('city/_panel.html.twig', [
             'city' => $city,
+            'isFavorite' => $user instanceof User && $user->getFavoriteCities()->contains($city),
             'scene' => self::sceneFor($city),
             'night' => $night,
             'tip' => $current ? TurtleTips::for($current['condition'], $current['temperature'], $current['windSpeed'], $current['precipitation'], $night) : null,
