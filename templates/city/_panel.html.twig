@@ -12,8 +12,15 @@
         <section class="hero hero--{{ cond }}{{ night ? ' hero--night' : '' }}">
             {% include 'components/_scene.html.twig' with {scene: scene, condition: cond, night: night} only %}
             <div class="hero__content">
-                <h2 class="city__name">{{ city.name(locale) }}</h2>
-                <p class="city__where">{{ city.country.label(locale) }}</p>
+                <div class="hero__head">
+                    <div>
+                        <h2 class="city__name">{{ city.name(locale) }}</h2>
+                        <p class="city__where">{{ city.country.label(locale) }}</p>
+                    </div>
+                    {% if app.user %}
+                        {% include 'favorites/_button.html.twig' with {city: city, isFavorite: isFavorite} %}
+                    {% endif %}
+                </div>
 
                 {% if current %}
                     {# Aktualna pogoda (WF-05): temperatura po lewej, żółw po prawej #}

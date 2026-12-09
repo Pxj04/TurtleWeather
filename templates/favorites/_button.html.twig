@@ -1,0 +1,11 @@
+<form id="city-fav-{{ city.id }}" class="fav-toggle" method="post" action="{{ path('app_favorite_toggle', {id: city.id}) }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('favorite-' ~ city.id) }}">
+    <input type="hidden" name="from" value="panel">
+    <button type="submit"
+            class="fav-btn{{ isFavorite ? ' is-active' : '' }}"
+            aria-pressed="{{ isFavorite ? 'true' : 'false' }}"
+            aria-label="{{ (isFavorite ? 'favorites.remove' : 'favorites.add')|trans }}"
+            title="{{ (isFavorite ? 'favorites.remove' : 'favorites.add')|trans }}">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5-4.7-4.6 6.5-.9Z"/></svg>
+    </button>
+</form>

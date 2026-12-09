@@ -1,0 +1,17 @@
+<turbo-stream action="replace" target="favorites-bar">
+    <template>
+        {% include 'favorites/_bar.html.twig' with {favorites: favorites, maxFavorites: maxFavorites} %}
+    </template>
+</turbo-stream>
+<turbo-stream action="replace" target="city-fav-{{ city.id }}">
+    <template>
+        {% include 'favorites/_button.html.twig' with {city: city, isFavorite: isFavorite} %}
+    </template>
+</turbo-stream>
+<turbo-stream action="update" target="flashes">
+    <template>
+        {% if flashError %}
+            <div class="alert alert--error" role="alert">{{ flashError|trans({'%max%': maxFavorites}) }}</div>
+        {% endif %}
+    </template>
+</turbo-stream>

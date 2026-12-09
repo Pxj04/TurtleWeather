@@ -118,7 +118,7 @@
             </div>
         </header>
 
-        <div class="flashes">
+        <div id="flashes" class="flashes">
             {% for type, messages in app.flashes(['success', 'error']) %}
                 {% for message in messages %}
                     <div class="alert alert--{{ type }}" role="{{ type == 'error' ? 'alert' : 'status' }}">{{ message|trans }}</div>

@@ -1,0 +1,38 @@
+{% set locale = app.request.locale %}
+<section id="favorites-bar" class="fav-bar glass" aria-label="{{ 'favorites.title'|trans }}">
+    <div class="fav-bar__head">
+        <span class="fav-bar__title">
+            <svg class="icon fav-bar__star" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5-4.7-4.6 6.5-.9Z"/></svg>
+            {{ 'favorites.title'|trans }}
+        </span>
+        <span class="fav-bar__count">{{ favorites|length }}/{{ maxFavorites }}</span>
+    </div>
+
+    {% if favorites is empty %}
+        <p class="fav-bar__empty">{{ 'favorites.empty'|trans }}</p>
+    {% else %}
+        <ul class="fav-bar__list">
+            {% for item in favorites %}
+                {% set c = item.city %}
+                <li class="fav-chip">
+                    <button type="button" class="fav-chip__go" data-action="map#pickCity"
+                            data-map-id-param="{{ c.id }}" data-map-lat-param="{{ c.latitude }}"
+                            data-map-lng-param="{{ c.longitude }}" data-map-country-param="{{ c.country.value }}">
+                        {% if item.current %}
+                            <span class="fav-chip__emoji" aria-hidden="true">{{ item.current.condition.emoji }}</span>
+                        {% endif %}
+                        <span class="fav-chip__name">{{ c.name(locale) }}</span>
+                        {% if item.current %}
+                            <span class="fav-chip__temp">{{ item.current.temperature|temp }}°</span>
+                        {% endif %}
+                    </button>
+                    <form method="post" action="{{ path('app_favorite_toggle', {id: c.id}) }}" class="fav-chip__rm-form">
+                        <input type="hidden" name="_token" value="{{ csrf_token('favorite-' ~ c.id) }}">
+                        <button type="submit" class="fav-chip__rm" title="{{ 'favorites.remove'|trans }}"
+                                aria-label="{{ 'favorites.remove_city'|trans({'%city%': c.name(locale)}) }}">✕</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>
