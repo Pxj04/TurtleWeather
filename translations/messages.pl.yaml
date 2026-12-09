@@ -174,8 +174,28 @@ account:
     nav:
         profile: Profil
         password: Hasło
+        api_key: Klucz API
         delete: Usuń konto
         prefs: Preferencje
+    api_key:
+        lead: "Klucz API zwiększa limit zapytań do publicznego API z %anon% do %key% na godzinę."
+        active: Aktywny klucz
+        none: Nie masz jeszcze wygenerowanego klucza API.
+        generate: Wygeneruj klucz API
+        regenerate: Wygeneruj nowy
+        revoke: Usuń klucz
+        copy: Kopiuj
+        copied: Skopiowano!
+        once_title: Zapisz ten klucz teraz.
+        once_text: Ze względów bezpieczeństwa pełna wartość nie będzie już później wyświetlana.
+        confirm_regenerate: Wygenerować nowy klucz API? Dotychczasowy przestanie działać.
+        confirm_revoke: Usunąć klucz API? Programy korzystające z tego klucza stracą wyższy limit.
+        usage_title: Jak używać klucza
+        usage_text: Przekazuj klucz w nagłówku HTTP X-API-Key.
+        flash:
+            generated: Wygenerowano nowy klucz API.
+            regenerated: Wygenerowano nowy klucz API. Poprzedni przestał działać.
+            revoked: Klucz API został usunięty.
     menu:
         settings: Ustawienia
     since: Konto od

@@ -1256,3 +1256,26 @@ button.login { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
 .rank__value { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; white-space: nowrap; }
 .rank__empty { color: #fff; }
 .pick__label { margin: 0 0 -10px; font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #fff; text-shadow: 0 1px 6px rgb(8 28 46 / 55%); }
+
+/* Klucz API */
+.apikey { flex-direction: column; gap: 16px; }
+.apikey__lead { margin: 0; color: var(--text-dim); }
+.apikey__once { width: 100%; padding: 14px 16px; border-radius: var(--radius-sm); background: rgb(255 201 51 / 16%); border: 1px solid rgb(255 201 51 / 45%); }
+.apikey__once-warn { margin: 0 0 10px; font-size: 14px; }
+.apikey__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.apikey__code, .apikey__masked {
+    padding: 8px 12px; border-radius: var(--radius-sm); background: rgb(8 28 46 / 55%);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; word-break: break-all;
+}
+.apikey__copy { min-height: 36px; padding: 6px 14px; }
+.apikey__box { width: 100%; display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: var(--radius-sm); background: rgb(255 255 255 / 7%); border: 1px solid var(--line); }
+.apikey__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.apikey__label { font-weight: 700; color: var(--text-dim); }
+.apikey__empty { margin: 0; color: var(--text-dim); }
+.apikey__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.apikey__btn-danger { background: rgb(255 90 78 / 85%); color: #fff; }
+.apikey__btn-danger:hover { background: #FF5A4E; color: #fff; }
+.apikey__usage { width: 100%; }
+.apikey__sub { margin: 0 0 6px; font-size: 16px; }
+.apikey__hint { margin: 0 0 8px; color: var(--text-dim); font-size: 14px; }
+.apikey__pre { margin: 0; padding: 12px 14px; border-radius: var(--radius-sm); background: rgb(8 28 46 / 55%); overflow-x: auto; font-size: 13px; }
