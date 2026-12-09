@@ -67,6 +67,8 @@
 
                 {# Logowanie / konto (KAN-18) #}
                 {% if app.user %}
+                    {% include 'components/_notifications_bell.html.twig' %}
+
                     {# Menu konta (jak na GitHubie): kto jest zalogowany, ustawienia, panel admina, wylogowanie #}
                     <div class="account-menu" data-controller="account-menu"
                          data-action="keydown.esc@window->account-menu#close click@window->account-menu#outside">

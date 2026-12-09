@@ -1,0 +1,174 @@
+{% extends 'account/_layout.html.twig' %}
+
+{% block title %}{{ 'account.nav.alerts'|trans }} · {{ parent() }}{% endblock %}
+
+{% macro fmt_val(metric, value, locale) %}
+    {%- if metric == 'temp' -%}
+        {{ value|temp }} {{ temp_unit() }}
+    {%- elseif metric == 'wind' -%}
+        {{ value|wind }} {{ wind_unit() }}
+    {%- else -%}
+        {{ value|number_format(1, locale == 'pl' ? ',' : '.') }} mm
+    {%- endif -%}
+{% endmacro %}
+
+{% block settings %}
+    {% import _self as ui %}
+    {% set locale = app.request.locale %}
+
+    <h1 class="settings__title">{{ 'account.nav.alerts'|trans }}</h1>
+
+    <div class="settings__body alerts-page">
+        <p class="alerts-page__lead">{{ 'alerts.lead'|trans }}</p>
+
+        <section class="alerts-box">
+            <h2 class="alerts-box__title">{{ 'alerts.add_title'|trans }}</h2>
+            <form method="post" action="{{ path('app_account_alert_create') }}" class="alert-form">
+                <input type="hidden" name="_token" value="{{ csrf_token('alert-create') }}">
+
+                <div class="alert-form__grid">
+                    <div class="field">
+                        <label class="field__label" for="alert-city">{{ 'alerts.field.city'|trans }}</label>
+                        <select id="alert-city" name="city" class="field__input" required>
+                            {% if favoriteCities is not empty %}
+                                <optgroup label="{{ 'alerts.group.favorites'|trans }}">
+                                    {% for c in favoriteCities %}
+                                        <option value="{{ c.id }}">{{ c.name(locale) }} ({{ c.country.value }})</option>
+                                    {% endfor %}
+                                </optgroup>
+                            {% endif %}
+                            <optgroup label="{{ 'alerts.group.all'|trans }}">
+                                {% for c in otherCities %}
+                                    <option value="{{ c.id }}">{{ c.name(locale) }} ({{ c.country.value }})</option>
+                                {% endfor %}
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label class="field__label" for="alert-metric">{{ 'alerts.field.metric'|trans }}</label>
+                        <select id="alert-metric" name="metric" class="field__input" required>
+                            <option value="temp">{{ 'alerts.metric.temp'|trans }} ({{ temp_unit() }})</option>
+                            <option value="precipitation">{{ 'alerts.metric.precipitation'|trans }} (mm / 3 h)</option>
+                            <option value="wind">{{ 'alerts.metric.wind'|trans }} ({{ wind_unit() }})</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label class="field__label" for="alert-operator">{{ 'alerts.field.operator'|trans }}</label>
+                        <select id="alert-operator" name="operator" class="field__input" required>
+                            <option value="lt">{{ 'alerts.op.lt'|trans }}</option>
+                            <option value="gt">{{ 'alerts.op.gt'|trans }}</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label class="field__label" for="alert-threshold">{{ 'alerts.field.threshold'|trans }}</label>
+                        <input id="alert-threshold" name="threshold" type="number" step="0.5" value="0" class="field__input" required>
+                    </div>
+                </div>
+
+                <div class="alert-form__foot">
+                    <small class="alerts-page__hint">{{ 'alerts.units_hint'|trans({'%temp%': temp_unit(), '%wind%': wind_unit()}) }}</small>
+                    <button type="submit" class="btn">{{ 'alerts.add_submit'|trans }}</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="alerts-box">
+            <div class="alerts-box__head">
+                <h2 class="alerts-box__title">{{ 'alerts.rules_title'|trans }} ({{ rules|length }}/{{ maxRules }})</h2>
+            </div>
+
+            {% if rules is empty %}
+                <p class="alerts-box__empty">{{ 'alerts.no_rules'|trans }}</p>
+            {% else %}
+                <ul class="alerts-list">
+                    {% for r in rules %}
+                        <li class="alerts-row{{ not r.isActive ? ' alerts-row--off' }}">
+                            <div class="alerts-row__info">
+                                <strong>
+                                    <a href="{{ path('app_home', {city: r.city.id}) }}">{{ r.city.name(locale) }}</a>
+                                </strong>
+                                <span>
+                                    {{ ('alerts.metric.' ~ r.metric)|trans }}
+                                    {{ ('alerts.op.' ~ r.operator)|trans }}
+                                    <b>{{ ui.fmt_val(r.metric, r.threshold, locale) }}</b>
+                                </span>
+                                {% if not r.isActive %}
+                                    <span class="alerts-badge">{{ 'alerts.paused'|trans }}</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="alerts-row__actions">
+                                <form method="post" action="{{ path('app_account_alert_toggle', {id: r.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('alert-toggle-' ~ r.id) }}">
+                                    <button type="submit" class="alerts-action">
+                                        {{ (r.isActive ? 'alerts.action.pause' : 'alerts.action.resume')|trans }}
+                                    </button>
+                                </form>
+
+                                <form method="post" action="{{ path('app_account_alert_delete', {id: r.id}) }}"
+                                      data-turbo-confirm="{{ 'alerts.confirm_delete'|trans }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('alert-delete-' ~ r.id) }}">
+                                    <button type="submit" class="alerts-action alerts-action--danger">{{ 'alerts.action.delete'|trans }}</button>
+                                </form>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+
+        <section class="alerts-box">
+            <div class="alerts-box__head">
+                <h2 class="alerts-box__title">{{ 'alerts.notifications_title'|trans }}</h2>
+                {% if unreadCount > 0 %}
+                    <form method="post" action="{{ path('app_notifications_read_all') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('notif-read-all') }}">
+                        <button type="submit" class="alerts-action">{{ 'alerts.mark_all_read'|trans }}</button>
+                    </form>
+                {% endif %}
+            </div>
+
+            {% if notifications is empty %}
+                <p class="alerts-box__empty">{{ 'alerts.no_notifications'|trans }}</p>
+            {% else %}
+                <ul class="alerts-list">
+                    {% for n in notifications %}
+                        {% set tz = n.city ? n.city.country.timezone : 'Europe/Warsaw' %}
+                        <li class="alerts-row{{ not n.isRead ? ' alerts-row--unread' }}">
+                            <div class="alerts-row__info">
+                                <strong>
+                                    {% if n.city %}
+                                        <a href="{{ path('app_home', {city: n.city.id}) }}">{{ n.city.name(locale) }}</a>
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </strong>
+                                <span>
+                                    {{ ('alerts.metric.' ~ n.metric)|trans }}:
+                                    <b>{{ ui.fmt_val(n.metric, n.measuredValue, locale) }}</b>
+                                    ({{ ('alerts.op.' ~ n.operator)|trans }} {{ ui.fmt_val(n.metric, n.threshold, locale) }})
+                                </span>
+                                <small class="alerts-row__time">
+                                    {{ 'alerts.forecast_for'|trans }} {{ n.forecastAt|date('d.m, H:i', tz) }}
+                                </small>
+                            </div>
+
+                            {% if not n.isRead %}
+                                <div class="alerts-row__actions">
+                                    <form method="post" action="{{ path('app_notification_read', {id: n.id}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('notif-read-' ~ n.id) }}">
+                                        <button type="submit" class="alerts-action">{{ 'alerts.mark_read'|trans }}</button>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <p class="alerts-page__hint">{{ 'alerts.retention_hint'|trans }}</p>
+        </section>
+    </div>
+{% endblock %}

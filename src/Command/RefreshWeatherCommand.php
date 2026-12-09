@@ -81,6 +81,8 @@ final class RefreshWeatherCommand extends Command
         $g = $r['generated'];
         $io->text(sprintf('Generator: %d stacji, %d nowych prognoz.', $g['stations'], $g['created']));
         $io->text(sprintf('Czyszczenie: usunięto %d prognoz starszych niż %d dni.', $r['deleted'], WeatherRefresher::KEEP_DAYS));
+        $a = $r['alerts'];
+        $io->text(sprintf('Alerty: sprawdzono %d reguł, utworzono %d powiadomień, usunięto %d starych.', $a['checked'], $a['triggered'], $a['cleaned']));
     }
 
     private function nextRun(): \DateTimeImmutable

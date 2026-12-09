@@ -175,6 +175,7 @@ account:
         profile: Profile
         password: Password
         api_key: API key
+        alerts: Alerts & notifications
         delete: Delete account
         prefs: Preferences
     api_key:
@@ -422,3 +423,49 @@ favorites:
     remove_city: "Remove %city% from favourites"
     error:
         limit: You can have at most 10 favourite towns.
+alerts:
+    lead: Set weather thresholds for chosen towns. When the 24-hour forecast crosses a threshold, a notification appears under the bell icon in the top bar.
+    bell_label: "Notifications (unread: %count%)"
+    add_title: Add a new alert
+    add_submit: Add alert
+    rules_title: Your alert rules
+    notifications_title: Notifications
+    manage_link: Manage alerts
+    no_rules: You don't have any alert rules yet.
+    no_notifications: No notifications yet.
+    paused: paused
+    forecast_for: "Forecast for"
+    mark_read: Mark read
+    mark_all_read: Mark all read
+    units_hint: "Enter the threshold in your current units (%temp%, mm, %wind%)."
+    retention_hint: Notifications older than 30 days are deleted automatically.
+    confirm_delete: Delete this alert rule?
+    group:
+        favorites: Favourite towns
+        all: All towns
+    field:
+        city: Town
+        metric: Metric
+        operator: Condition
+        threshold: Threshold
+    metric:
+        temp: Temperature
+        precipitation: Precipitation
+        wind: Wind
+    op:
+        lt: below
+        gt: above
+    action:
+        pause: Pause
+        resume: Resume
+        delete: Delete
+    error:
+        limit: You can have at most 20 alert rules.
+        invalid: Please check the selected fields and threshold value.
+        range: The threshold value is out of the allowed range.
+    flash:
+        created: Alert rule added.
+        created_triggered: Alert rule added. The condition already matches, so a new notification was created!
+        enabled: Alert rule resumed.
+        disabled: Alert rule paused.
+        deleted: Alert rule deleted.
