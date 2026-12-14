@@ -22,7 +22,7 @@ final class ReportController extends AbstractController
     public function index(StationRepository $stations, EntityManagerInterface $em): Response
     {
         return $this->render('admin/reports.html.twig', [
-            'active' => $stations->count(['active' => true]),
+            'stationsActive' => $stations->count(['active' => true]),
             'missing' => $stations->withoutCurrentForecast(),
             'imports' => $em->getRepository(ImportRun::class)->findBy([], ['startedAt' => 'DESC', 'id' => 'DESC'], 20),
         ]);
