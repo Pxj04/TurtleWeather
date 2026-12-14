@@ -1,0 +1,95 @@
+{% extends 'admin/_layout.html.twig' %}
+{% import 'admin/_list.html.twig' as ui %}
+
+{% block title %}{{ 'admin.stations.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block admin_content %}
+    <header class="shell__head shell__head--row">
+        <div>
+            <h1 class="shell__title">{{ 'admin.stations.title'|trans }}</h1>
+            <p class="shell__lead">{{ 'admin.stations.lead'|trans }}</p>
+        </div>
+        <a class="btn" href="{{ path('admin_station_new', list.params) }}">+ {{ 'admin.stations.new'|trans }}</a>
+    </header>
+
+    <form class="toolbar glass" method="get" action="{{ path('admin_station_list') }}" role="search">
+        <div class="toolbar__search">
+            <label class="visually-hidden" for="st-q">{{ 'admin.stations.search'|trans }}</label>
+            <svg class="toolbar__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input class="toolbar__input" id="st-q" type="search" name="q" value="{{ list.search }}" placeholder="{{ 'admin.stations.search'|trans }}">
+        </div>
+        <label class="visually-hidden" for="st-country">{{ 'admin.stations.col.country'|trans }}</label>
+        <select class="toolbar__select" id="st-country" name="country">
+            <option value="">{{ 'admin.forecasts.filter.all_countries'|trans }}</option>
+            {% for c in countries %}
+                <option value="{{ c.value }}" {{ list.filter('country') == c.value ? 'selected' }}>{{ ('country.' ~ c.value)|trans }}</option>
+            {% endfor %}
+        </select>
+        <label class="visually-hidden" for="st-active">{{ 'admin.stations.col.status'|trans }}</label>
+        <select class="toolbar__select" id="st-active" name="active">
+            <option value="">{{ 'admin.stations.filter.any'|trans }}</option>
+            <option value="yes" {{ list.filter('active') == 'yes' ? 'selected' }}>{{ 'admin.stations.status.active'|trans }}</option>
+            <option value="no" {{ list.filter('active') == 'no' ? 'selected' }}>{{ 'admin.stations.status.inactive'|trans }}</option>
+        </select>
+        <input type="hidden" name="sort" value="{{ list.sort }}">
+        <input type="hidden" name="dir" value="{{ list.direction }}">
+        <button class="btn" type="submit">{{ 'admin.list.filter'|trans }}</button>
+        {% if list.search or list.filters is not empty %}
+            <a class="toolbar__reset" href="{{ path('admin_station_list') }}">{{ 'admin.list.reset'|trans }}</a>
+        {% endif %}
+    </form>
+
+    <section class="card glass">
+        {% if page.items is empty %}
+            <p class="empty">{{ 'admin.stations.empty'|trans }}</p>
+        {% else %}
+            <div class="table-wrap">
+                <table class="table">
+                    <caption class="visually-hidden">{{ 'admin.stations.title'|trans }}</caption>
+                    <thead>
+                        <tr>
+                            {{ ui.sort('admin.stations.col.code', 'code', list, 'admin_station_list') }}
+                            {{ ui.sort('admin.stations.col.name', 'name', list, 'admin_station_list') }}
+                            {{ ui.sort('admin.stations.col.country', 'country', list, 'admin_station_list') }}
+                            {{ ui.sort('admin.stations.col.region', 'region', list, 'admin_station_list') }}
+                            <th scope="col">{{ 'admin.cities.col.coords'|trans }}</th>
+                            {{ ui.sort('admin.stations.col.status', 'active', list, 'admin_station_list') }}
+                            <th scope="col"><span class="visually-hidden">{{ 'admin.users.col.actions'|trans }}</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set back = list.params|merge({page: page.page}) %}
+                        {% for s in page.items %}
+                            <tr>
+                                <td data-label="{{ 'admin.stations.col.code'|trans }}" class="nowrap"><b>{{ s.code }}</b></td>
+                                <td data-label="{{ 'admin.stations.col.name'|trans }}">{{ s.name }}</td>
+                                <td data-label="{{ 'admin.stations.col.country'|trans }}">{{ ('country.' ~ s.country.value)|trans }}</td>
+                                <td data-label="{{ 'admin.stations.col.region'|trans }}">{{ s.region }}</td>
+                                <td data-label="{{ 'admin.cities.col.coords'|trans }}" class="nowrap table__muted">{{ s.latitude|number_format(4, '.') }}, {{ s.longitude|number_format(4, '.') }}</td>
+                                <td data-label="{{ 'admin.stations.col.status'|trans }}">
+                                    <span class="badge badge--{{ s.active ? 'active' : 'deactivate' }}">{{ (s.active ? 'admin.stations.status.active' : 'admin.stations.status.inactive')|trans }}</span>
+                                </td>
+                                <td class="table__actions">
+                                    <div class="row-actions">
+                                        {% set token = csrf_token('admin-station-' ~ s.id) %}
+                                        <a class="act" href="{{ path('admin_station_edit', back|merge({id: s.id})) }}">{{ 'admin.forecasts.action.edit'|trans }}</a>
+                                        <form method="post" action="{{ path('admin_station_toggle', back|merge({id: s.id})) }}">
+                                            <input type="hidden" name="_token" value="{{ token }}">
+                                            <button class="act" type="submit">{{ (s.active ? 'admin.stations.action.deactivate' : 'admin.stations.action.activate')|trans }}</button>
+                                        </form>
+                                        <form method="post" action="{{ path('admin_station_delete', back|merge({id: s.id})) }}"
+                                              data-turbo-confirm="{{ 'admin.stations.confirm.delete'|trans({'%name%': s.name, '%code%': s.code}) }}">
+                                            <input type="hidden" name="_token" value="{{ token }}">
+                                            <button class="act act--danger" type="submit">{{ 'admin.users.action.delete'|trans }}</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+        {{ ui.pagination(page, list, 'admin_station_list') }}
+    </section>
+{% endblock %}

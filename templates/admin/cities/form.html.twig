@@ -1,0 +1,50 @@
+{#
+    Dodawanie / edycja miejscowości (WF-33). Przycisk „Znajdź współrzędne” pyta OWM Geocoding API.
+#}
+{% extends 'admin/_layout.html.twig' %}
+
+{% form_theme form 'form/_glass_theme.html.twig' %}
+
+{% set back = app.request.query.all %}
+{% set titleKey = city ? 'admin.cities.edit' : 'admin.cities.new' %}
+
+{% block title %}{{ titleKey|trans }} · {{ parent() }}{% endblock %}
+
+{% block admin_content %}
+    <header class="shell__head">
+        <a class="shell__crumb" href="{{ path('admin_city_list', back) }}">← {{ 'admin.cities.title'|trans }}</a>
+        <h1 class="shell__title">{{ titleKey|trans }}</h1>
+    </header>
+
+    <section class="card glass">
+        {{ form_start(form, {attr: {class: 'fc-form', novalidate: 'novalidate'}}) }}
+            <div class="fc-form__grid"
+                 data-controller="geocode"
+                 data-geocode-url-value="{{ path('admin_city_geocode') }}"
+                 data-geocode-empty-value="{{ 'admin.cities.geocode.empty'|trans }}"
+                 data-geocode-error-value="{{ 'admin.cities.geocode.error'|trans }}">
+                {{ form_row(form.namePl, {attr: {'data-geocode-target': 'name'}}) }}
+                {{ form_row(form.nameEn) }}
+                {{ form_row(form.country, {attr: {'data-geocode-target': 'country'}}) }}
+                {{ form_row(form.region, {attr: {'data-geocode-target': 'region'}}) }}
+                {{ form_row(form.latitude, {attr: {'data-geocode-target': 'lat'}}) }}
+                {{ form_row(form.longitude, {attr: {'data-geocode-target': 'lng'}}) }}
+                {% if geocoding %}
+                    <div class="fc-form__wide geocode">
+                        <button type="button" class="act" data-action="geocode#search">📍 {{ 'admin.cities.geocode.button'|trans }}</button>
+                        <ul class="geocode__results" data-geocode-target="results" aria-live="polite"></ul>
+                    </div>
+                {% endif %}
+                {{ form_row(form.population) }}
+            </div>
+            <datalist id="regions">
+                {% for r in regions %}<option value="{{ r }}">{% endfor %}
+            </datalist>
+
+            <div class="fc-form__actions">
+                <button type="submit" class="btn">{{ (city ? 'admin.forecasts.save' : 'admin.cities.create')|trans }}</button>
+                <a class="toolbar__reset" href="{{ path('admin_city_list', back) }}">{{ 'admin.forecasts.cancel'|trans }}</a>
+            </div>
+        {{ form_end(form) }}
+    </section>
+{% endblock %}

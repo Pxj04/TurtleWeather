@@ -12,3 +12,8 @@ auth:
 account:
     error:
         current_password: Your current password is incorrect.
+admin:
+    stations:
+        error:
+            code: The code may contain only letters, digits, "-" and "_".
+            duplicate: A station with this code already exists.

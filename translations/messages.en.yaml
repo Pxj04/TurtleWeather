@@ -252,6 +252,8 @@ admin:
         users: Users
         forecasts: Forecasts
         history: Change history
+        cities: Cities
+        stations: Stations
         reports: Reports
     reports:
         csv: Download forecasts CSV
@@ -386,6 +388,78 @@ admin:
         error:
             hour: Choose a full hour divisible by 3 (00:00, 03:00 … 21:00 UTC).
             duplicate: This station already has a forecast for this time — edit the existing one.
+    cities:
+        title: Cities
+        new: Add city
+        edit: Edit city
+        create: Add city
+        search: Search by name or region…
+        empty: No cities found.
+        col:
+            name: Name
+            country: Country
+            region: Region
+            coords: Coordinates
+            population: Population
+        field:
+            name_pl: Name (Polish)
+            name_en: Name (English)
+            country: Country
+            region: Region
+            latitude: Latitude
+            longitude: Longitude
+            population: Population
+        geocode:
+            button: Find coordinates
+            empty: No such place found.
+            error: Could not connect to OpenWeatherMap.
+        confirm:
+            delete: Delete %name%? It will also be removed from users' favourites and alerts.
+        flash:
+            created: City added.
+            updated: City saved.
+            deleted: City deleted.
+    stations:
+        title: Weather stations
+        lead: City weather is computed from up to 3 nearest active stations within 150 km.
+        new: Add station
+        edit: Edit station
+        create: Add station
+        search: Search by code, name or region…
+        empty: No stations found.
+        col:
+            code: Code
+            name: Name
+            country: Country
+            region: Region
+            status: Status
+        filter:
+            any: Any status
+        status:
+            active: Active
+            inactive: Disabled
+        field:
+            code: Station code
+            name: Name
+            country: Country
+            region: Region
+            latitude: Latitude
+            longitude: Longitude
+            active: Station active
+        help:
+            code: E.g. PL-WAW — unique, upper case.
+            active: Only active stations fetch forecasts and are used to compute weather.
+        action:
+            activate: Enable
+            deactivate: Disable
+        confirm:
+            delete: Delete station %name% (%code%)? All its forecasts will be deleted too.
+        flash:
+            created: Station added.
+            updated: Station saved.
+            deleted: Station deleted.
+            activated: Station enabled.
+            deactivated: Station disabled.
     history:
         title: Change history
         lead: Who changed what and when in the admin panel.
@@ -409,9 +483,19 @@ audit:
         forecast.delete: Forecast deleted
         forecast.lock: Forecast locked
         forecast.unlock: Forecast unlocked
+        city.create: City added
+        city.update: City edited
+        city.delete: City deleted
+        station.create: Station added
+        station.update: Station edited
+        station.delete: Station deleted
+        station.activate: Station enabled
+        station.deactivate: Station disabled
     subject:
         user: User
         forecast: Forecast
+        city: City
+        station: Station
 
 error:
     forbidden:

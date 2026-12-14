@@ -12,3 +12,8 @@ auth:
 account:
     error:
         current_password: Obecne hasło jest nieprawidłowe.
+admin:
+    stations:
+        error:
+            code: Kod może zawierać tylko litery, cyfry, „-” i „_”.
+            duplicate: Stacja o tym kodzie już istnieje.

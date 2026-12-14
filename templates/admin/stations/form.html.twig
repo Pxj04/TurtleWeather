@@ -1,0 +1,46 @@
+{# Dodawanie / edycja stacji pomiarowej (WF-34). #}
+{% extends 'admin/_layout.html.twig' %}
+
+{% form_theme form 'form/_glass_theme.html.twig' %}
+
+{% set back = app.request.query.all %}
+{% set titleKey = station ? 'admin.stations.edit' : 'admin.stations.new' %}
+
+{% block title %}{{ titleKey|trans }} · {{ parent() }}{% endblock %}
+
+{% block admin_content %}
+    <header class="shell__head">
+        <a class="shell__crumb" href="{{ path('admin_station_list', back) }}">← {{ 'admin.stations.title'|trans }}</a>
+        <h1 class="shell__title">{{ titleKey|trans }}</h1>
+        <p class="shell__lead">{{ 'admin.stations.lead'|trans }}</p>
+    </header>
+
+    <section class="card glass">
+        {{ form_start(form, {attr: {class: 'fc-form', novalidate: 'novalidate'}}) }}
+            <div class="fc-form__grid">
+                {{ form_row(form.code) }}
+                {{ form_row(form.name) }}
+                {{ form_row(form.country) }}
+                {{ form_row(form.region) }}
+                {{ form_row(form.latitude) }}
+                {{ form_row(form.longitude) }}
+            </div>
+            <datalist id="regions">
+                {% for r in regions %}<option value="{{ r }}">{% endfor %}
+            </datalist>
+
+            <label class="fc-lock">
+                {{ form_widget(form.active) }}
+                <span>
+                    <b>{{ 'admin.stations.field.active'|trans }}</b>
+                    <small>{{ 'admin.stations.help.active'|trans }}</small>
+                </span>
+            </label>
+
+            <div class="fc-form__actions">
+                <button type="submit" class="btn">{{ (station ? 'admin.forecasts.save' : 'admin.stations.create')|trans }}</button>
+                <a class="toolbar__reset" href="{{ path('admin_station_list', back) }}">{{ 'admin.forecasts.cancel'|trans }}</a>
+            </div>
+        {{ form_end(form) }}
+    </section>
+{% endblock %}

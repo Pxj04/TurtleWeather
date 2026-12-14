@@ -252,6 +252,8 @@ admin:
         users: Użytkownicy
         forecasts: Prognozy
         history: Historia zmian
+        cities: Miejscowości
+        stations: Stacje
         reports: Raporty
     reports:
         csv: Pobierz prognozy CSV
@@ -386,6 +388,78 @@ admin:
         error:
             hour: Wybierz pełną godzinę podzielną przez 3 (00:00, 03:00 … 21:00 UTC).
             duplicate: Ta stacja ma już prognozę na tę godzinę — edytuj istniejącą.
+    cities:
+        title: Miejscowości
+        new: Dodaj miejscowość
+        edit: Edytuj miejscowość
+        create: Dodaj miejscowość
+        search: Szukaj po nazwie lub regionie…
+        empty: Nie znaleziono miejscowości.
+        col:
+            name: Nazwa
+            country: Kraj
+            region: Region
+            coords: Współrzędne
+            population: Mieszkańcy
+        field:
+            name_pl: Nazwa (polski)
+            name_en: Nazwa (angielski)
+            country: Kraj
+            region: Region
+            latitude: Szerokość geograficzna
+            longitude: Długość geograficzna
+            population: Liczba mieszkańców
+        geocode:
+            button: Znajdź współrzędne
+            empty: Nie znaleziono takiej miejscowości.
+            error: Nie udało się połączyć z OpenWeatherMap.
+        confirm:
+            delete: Usunąć miejscowość %name%? Zniknie też z ulubionych i alertów użytkowników.
+        flash:
+            created: Miejscowość została dodana.
+            updated: Miejscowość została zapisana.
+            deleted: Miejscowość została usunięta.
+    stations:
+        title: Stacje pomiarowe
+        lead: Pogodę miejscowości liczymy z maks. 3 najbliższych aktywnych stacji w promieniu 150 km.
+        new: Dodaj stację
+        edit: Edytuj stację
+        create: Dodaj stację
+        search: Szukaj po kodzie, nazwie lub regionie…
+        empty: Nie znaleziono stacji.
+        col:
+            code: Kod
+            name: Nazwa
+            country: Kraj
+            region: Region
+            status: Status
+        filter:
+            any: Każdy status
+        status:
+            active: Aktywna
+            inactive: Wyłączona
+        field:
+            code: Kod stacji
+            name: Nazwa
+            country: Kraj
+            region: Region
+            latitude: Szerokość geograficzna
+            longitude: Długość geograficzna
+            active: Stacja aktywna
+        help:
+            code: Np. PL-WAW — unikalny, wielkimi literami.
+            active: Tylko aktywne stacje pobierają prognozy i są brane pod uwagę przy liczeniu pogody.
+        action:
+            activate: Włącz
+            deactivate: Wyłącz
+        confirm:
+            delete: Usunąć stację %name% (%code%)? Usunięte zostaną też wszystkie jej prognozy.
+        flash:
+            created: Stacja została dodana.
+            updated: Stacja została zapisana.
+            deleted: Stacja została usunięta.
+            activated: Stacja została włączona.
+            deactivated: Stacja została wyłączona.
     history:
         title: Historia zmian
         lead: Kto, kiedy i co zmienił w panelu administratora.
@@ -409,9 +483,19 @@ audit:
         forecast.delete: Usunięcie prognozy
         forecast.lock: Zablokowanie prognozy
         forecast.unlock: Odblokowanie prognozy
+        city.create: Dodanie miejscowości
+        city.update: Edycja miejscowości
+        city.delete: Usunięcie miejscowości
+        station.create: Dodanie stacji
+        station.update: Edycja stacji
+        station.delete: Usunięcie stacji
+        station.activate: Włączenie stacji
+        station.deactivate: Wyłączenie stacji
     subject:
         user: Użytkownik
         forecast: Prognoza
+        city: Miejscowość
+        station: Stacja
 
 error:
     forbidden:
