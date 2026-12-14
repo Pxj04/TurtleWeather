@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="TurtleWeather">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1D5B8A"/>
+      <stop offset="1" stop-color="#0B2540"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <rect x="1" y="1" width="126" height="126" rx="27" fill="none" stroke="#ffffff" stroke-opacity=".15" stroke-width="2"/>
+  <circle cx="104" cy="26" r="11" fill="#FFC933"/>
+  <g transform="translate(9 31) scale(.85)" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 60 C16 66 8 66 7 61 C6 56 14 54 22 54" fill="#133E62"/>
+    <path d="M14 52 Q8 51 6 47"/>
+    <path d="M74 62 C80 72 92 74 95 69 C97 64 90 60 84 58" fill="#133E62"/>
+    <path d="M14 52 C12 61 22 64 32 64 L78 64 C88 64 94 60 94 52" fill="#133E62"/>
+    <path d="M13 52 C13 29 32 14 54 14 C76 14 92 28 94 51 C70 57 38 57 13 52 Z" fill="#133E62"/>
+    <path d="M25 49 C26 34 38 24 54 24 C69 24 81 33 83 48" stroke-width="2.6"/>
+    <path d="M46 31 L41 41 L46 50 M62 31 L67 41 L62 50 M46 31 L62 31 M41 41 L29 41 M67 41 L80 41" stroke-width="2.2"/>
+    <path d="M90 50 C92 56 96 58 100 57"/>
+    <circle cx="106" cy="38" r="18" fill="#133E62"/>
+    <ellipse cx="111" cy="36" rx="4.2" ry="5" fill="#ffffff" stroke="none"/>
+    <circle cx="112.6" cy="34.2" r="1.5" fill="#133E62" stroke="none"/>
+    <ellipse cx="111" cy="46" rx="3.6" ry="2" fill="#FFC933" stroke="none"/>
+    <path d="M102 45 Q104 47.5 106.5 46" stroke-width="2"/>
+  </g>
+</svg>
