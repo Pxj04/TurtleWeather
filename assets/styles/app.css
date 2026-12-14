@@ -1080,7 +1080,7 @@ button.login { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
 }
 .account-menu__item:hover, .account-menu__item:focus-visible { background: var(--glass-hover); color: var(--yellow); }
 .account-menu__item svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.account-menu__item--logout { margin-top: 6px; }
+.account-menu__item--logout { width: 100%; margin-top: 6px; background: none; border: 0; cursor: pointer; }
 
 .acc__title { margin-bottom: 4px; text-align: left; }
 .acc__info { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; font-size: 14px; min-width: 0; }

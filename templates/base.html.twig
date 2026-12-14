@@ -105,10 +105,13 @@
                                     </li>
                                 {% endif %}
                             </ul>
-                            <a class="account-menu__item account-menu__item--logout" href="{{ path('app_logout') }}">
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-                                {{ 'auth.logout'|trans }}
-                            </a>
+                            <form method="post" action="{{ path('app_logout') }}" data-turbo="false">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                                <button type="submit" class="account-menu__item account-menu__item--logout">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                                    {{ 'auth.logout'|trans }}
+                                </button>
+                            </form>
                         </div>
                     </div>
                 {% else %}
