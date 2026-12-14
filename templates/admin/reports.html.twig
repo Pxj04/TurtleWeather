@@ -1,0 +1,51 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}{{ 'admin.nav.reports'|trans }} · {{ parent() }}{% endblock %}
+
+{% block admin_content %}
+    <header class="shell__head shell__head--row">
+        <h1 class="shell__title">{{ 'admin.nav.reports'|trans }}</h1>
+        <a class="btn" href="{{ path('admin_reports_csv') }}" data-turbo="false" download>{{ 'admin.reports.csv'|trans }}</a>
+    </header>
+
+    <div class="stats">
+        <div class="stat glass">
+            <span class="stat__value">{{ stationsActive }}</span>
+            <span class="stat__label">{{ 'admin.dashboard.stations'|trans }}</span>
+        </div>
+        <div class="stat glass">
+            <span class="stat__value">{{ missing|length }}</span>
+            <span class="stat__label">{{ 'admin.reports.missing'|trans }}</span>
+        </div>
+    </div>
+
+    {% if missing %}
+        <section class="card glass">
+            <h2 class="card__title">{{ 'admin.reports.stations'|trans }}</h2>
+            <ul class="feed">
+                {% for station in missing %}
+                    <li class="feed__item">
+                        <a class="card__more" href="{{ path('admin_forecasts', {station: station.id}) }}">{{ station.name }}</a>
+                        <span class="feed__meta">{{ station.code }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    <section class="card glass">
+        <h2 class="card__title">{{ 'admin.reports.imports'|trans }}</h2>
+        <ul class="feed">
+            {% for run in imports %}
+                {% set result = run.stationsFailed == 0 ? 'ok' : (run.stationsOk ? 'partial' : 'failed') %}
+                <li class="feed__item">
+                    <span class="feed__subject">{{ run.startedAt|date('d.m.Y H:i', 'UTC') }} UTC</span>
+                    <span>{{ ('admin.reports.' ~ result)|trans }}</span>
+                    <span class="feed__meta">{{ 'admin.reports.count'|trans({'%count%': run.forecasts}) }}</span>
+                </li>
+            {% else %}
+                <li class="empty">{{ 'admin.reports.empty'|trans }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endblock %}

@@ -252,6 +252,17 @@ admin:
         users: Użytkownicy
         forecasts: Prognozy
         history: Historia zmian
+        reports: Raporty
+    reports:
+        csv: Pobierz prognozy CSV
+        missing: bez aktualnej prognozy
+        stations: Stacje bez prognozy
+        imports: Ostatnie importy z OpenWeatherMap
+        ok: Udany
+        partial: Częściowy
+        failed: Nieudany
+        count: "Pobrane prognozy: %count%"
+        empty: Brak importów.
     error:
         csrf: Sesja wygasła — spróbuj ponownie.
     list:
