@@ -57,7 +57,7 @@
 
         <div class="apikey__usage">
             <h2 class="apikey__sub">{{ 'account.api_key.usage_title'|trans }}</h2>
-            <p class="apikey__hint">{{ 'account.api_key.usage_text'|trans }}</p>
+            <p class="apikey__hint">{{ 'account.api_key.usage_text'|trans }} <a class="card__more" href="{{ path('app_api_doc') }}" data-turbo="false">Swagger UI</a></p>
             <pre class="apikey__pre"><code>curl -H "X-API-Key: {{ user.apiKeyPrefix ? user.apiKeyPrefix ~ '…' : 'tw_...' }}" {{ url('app_root') }}api/cities</code></pre>
         </div>
     </div>
