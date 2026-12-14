@@ -41,7 +41,7 @@ export default class extends Controller {
     pick(r) {
         this.latTarget.value = r.lat;
         this.lngTarget.value = r.lng;
-        if (!this.regionTarget.value && r.region) this.regionTarget.value = r.region;
+        // Regionu nie wpisujemy: OWM podaje inne nazwy („West Pomeranian Voivodeship”) niż mapa i ostrzeżenia.
         this.resultsTarget.replaceChildren();
     }
 

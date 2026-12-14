@@ -127,6 +127,18 @@ warn:
     from: from
     until: until
     content: Warning details
+    level_1: Level 1
+    level_2: Level 2
+    level_3: Level 3
+    type:
+        storm: Thunderstorms
+        wind: Strong wind
+        rain: Heavy rain
+        snow: Snowfall
+        frost: Frost
+        heat: Heat
+        fog: Dense fog
+        flood: Flood
 auth:
     login: Log in
     logout: Log out
@@ -254,6 +266,7 @@ admin:
         history: Change history
         cities: Cities
         stations: Stations
+        warnings: Warnings
         reports: Reports
     reports:
         csv: Download forecasts CSV
@@ -460,6 +473,50 @@ admin:
             deleted: Station deleted.
             activated: Station enabled.
             deactivated: Station disabled.
+    warnings:
+        title: Weather warnings
+        lead: An active warning is shown in the city panel for its region and on the map.
+        new: Add warning
+        edit: Edit warning
+        create: Add warning
+        author: "Added by:"
+        search: Search by title or region…
+        empty: No warnings for the selected filters.
+        col:
+            level: Level
+            type: Type
+            title: Title
+            where: Area
+            starts: From
+            ends: Until
+            state: State
+        filter:
+            any_level: Any level
+            any_state: Any state
+        state:
+            active: Active
+            upcoming: Upcoming
+            expired: Expired
+        field:
+            type: Phenomenon
+            level: Level
+            country: Country
+            region: Region
+            whole_country: Whole country
+            starts_at: Valid from (Polish time)
+            ends_at: Valid until (Polish time)
+            title_pl: Title (Polish)
+            title_en: Title (English)
+            description_pl: Description (Polish)
+            description_en: Description (English)
+        help:
+            region: Leave "Whole country" if the warning applies to all regions.
+        confirm:
+            delete: Delete warning "%title%"?
+        flash:
+            created: Warning added.
+            updated: Warning saved.
+            deleted: Warning deleted.
     history:
         title: Change history
         lead: Who changed what and when in the admin panel.
@@ -491,11 +548,15 @@ audit:
         station.delete: Station deleted
         station.activate: Station enabled
         station.deactivate: Station disabled
+        warning.create: Warning added
+        warning.update: Warning edited
+        warning.delete: Warning deleted
     subject:
         user: User
         forecast: Forecast
         city: City
         station: Station
+        warning: Warning
 
 error:
     forbidden:

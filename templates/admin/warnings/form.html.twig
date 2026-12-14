@@ -1,0 +1,41 @@
+{# Dodawanie / edycja ostrzeżenia pogodowego (WF-21). #}
+{% extends 'admin/_layout.html.twig' %}
+
+{% form_theme form 'form/_glass_theme.html.twig' %}
+
+{% set back = app.request.query.all %}
+{% set titleKey = warning ? 'admin.warnings.edit' : 'admin.warnings.new' %}
+
+{% block title %}{{ titleKey|trans }} · {{ parent() }}{% endblock %}
+
+{% block admin_content %}
+    <header class="shell__head">
+        <a class="shell__crumb" href="{{ path('admin_warning_list', back) }}">← {{ 'admin.warnings.title'|trans }}</a>
+        <h1 class="shell__title">{{ titleKey|trans }}</h1>
+        {% if warning and warning.author %}
+            <p class="shell__lead">{{ 'admin.warnings.author'|trans }} {{ warning.author.name }}</p>
+        {% endif %}
+    </header>
+
+    <section class="card glass">
+        {{ form_start(form, {attr: {class: 'fc-form', novalidate: 'novalidate'}}) }}
+            <div class="fc-form__grid">
+                {{ form_row(form.type) }}
+                {{ form_row(form.level) }}
+                {{ form_row(form.country) }}
+                {{ form_row(form.region) }}
+                {{ form_row(form.startsAt) }}
+                {{ form_row(form.endsAt) }}
+                {{ form_row(form.titlePl) }}
+                {{ form_row(form.titleEn) }}
+                <div class="fc-form__wide">{{ form_row(form.descriptionPl) }}</div>
+                <div class="fc-form__wide">{{ form_row(form.descriptionEn) }}</div>
+            </div>
+
+            <div class="fc-form__actions">
+                <button type="submit" class="btn">{{ (warning ? 'admin.forecasts.save' : 'admin.warnings.create')|trans }}</button>
+                <a class="toolbar__reset" href="{{ path('admin_warning_list', back) }}">{{ 'admin.forecasts.cancel'|trans }}</a>
+            </div>
+        {{ form_end(form) }}
+    </section>
+{% endblock %}

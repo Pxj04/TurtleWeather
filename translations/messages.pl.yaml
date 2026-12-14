@@ -127,6 +127,18 @@ warn:
     from: od
     until: do
     content: Treść ostrzeżenia
+    level_1: 1. stopień
+    level_2: 2. stopień
+    level_3: 3. stopień
+    type:
+        storm: Burze
+        wind: Silny wiatr
+        rain: Intensywne opady deszczu
+        snow: Opady śniegu
+        frost: Przymrozki
+        heat: Upał
+        fog: Gęsta mgła
+        flood: Powódź
 auth:
     login: Zaloguj się
     logout: Wyloguj się
@@ -254,6 +266,7 @@ admin:
         history: Historia zmian
         cities: Miejscowości
         stations: Stacje
+        warnings: Ostrzeżenia
         reports: Raporty
     reports:
         csv: Pobierz prognozy CSV
@@ -460,6 +473,50 @@ admin:
             deleted: Stacja została usunięta.
             activated: Stacja została włączona.
             deactivated: Stacja została wyłączona.
+    warnings:
+        title: Ostrzeżenia pogodowe
+        lead: Aktywne ostrzeżenie widać w okienku miejscowości z danego regionu i na mapie.
+        new: Dodaj ostrzeżenie
+        edit: Edytuj ostrzeżenie
+        create: Dodaj ostrzeżenie
+        author: "Dodał(a):"
+        search: Szukaj po tytule lub regionie…
+        empty: Brak ostrzeżeń dla wybranych filtrów.
+        col:
+            level: Stopień
+            type: Typ
+            title: Tytuł
+            where: Obszar
+            starts: Od
+            ends: Do
+            state: Stan
+        filter:
+            any_level: Każdy stopień
+            any_state: Każdy stan
+        state:
+            active: Trwa
+            upcoming: Zaplanowane
+            expired: Zakończone
+        field:
+            type: Typ zjawiska
+            level: Stopień
+            country: Kraj
+            region: Region
+            whole_country: Cały kraj
+            starts_at: Obowiązuje od (czas polski)
+            ends_at: Obowiązuje do (czas polski)
+            title_pl: Tytuł (polski)
+            title_en: Tytuł (angielski)
+            description_pl: Opis (polski)
+            description_en: Opis (angielski)
+        help:
+            region: Zostaw „Cały kraj”, jeśli ostrzeżenie dotyczy wszystkich regionów.
+        confirm:
+            delete: Usunąć ostrzeżenie „%title%”?
+        flash:
+            created: Ostrzeżenie zostało dodane.
+            updated: Ostrzeżenie zostało zapisane.
+            deleted: Ostrzeżenie zostało usunięte.
     history:
         title: Historia zmian
         lead: Kto, kiedy i co zmienił w panelu administratora.
@@ -491,11 +548,15 @@ audit:
         station.delete: Usunięcie stacji
         station.activate: Włączenie stacji
         station.deactivate: Wyłączenie stacji
+        warning.create: Dodanie ostrzeżenia
+        warning.update: Edycja ostrzeżenia
+        warning.delete: Usunięcie ostrzeżenia
     subject:
         user: Użytkownik
         forecast: Prognoza
         city: Miejscowość
         station: Stacja
+        warning: Ostrzeżenie
 
 error:
     forbidden:

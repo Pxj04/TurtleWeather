@@ -17,3 +17,7 @@ admin:
         error:
             code: The code may contain only letters, digits, "-" and "_".
             duplicate: A station with this code already exists.
+    warnings:
+        error:
+            ends_before: The end must be later than the start.
+            region: This region does not belong to the selected country.

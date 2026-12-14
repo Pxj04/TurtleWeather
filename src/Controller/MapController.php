@@ -118,16 +118,22 @@ final class MapController extends AbstractController
             'endsAt' => $w->getEndsAt()->getTimestamp(),
         ], $warnings);
 
-        $response = $this->json([
-            'generatedAt' => $now->getTimestamp(),
+        $payload = [
             'steps' => $timestamps,
             'stations' => $stationsOut,
             'warnings' => $warningsOut,
-        ]);
-        // Dane zmieniają się co 3 h — krótki cache po stronie przeglądarki wystarczy.
-        $response->setPrivate();
-        $response->setMaxAge(300);
+        ];
 
-        return $response;
+        // Bez max-age: zmiany z panelu (ostrzeżenia, stacje, prognozy) muszą być widoczne od razu.
+        // ETag sprawia, że gdy nic się nie zmieniło, przeglądarka dostaje tylko krótkie 304.
+        $response = new JsonResponse();
+        $response->setEtag(md5(serialize($payload)));
+        $response->setPrivate();
+        $response->headers->addCacheControlDirective('no-cache');
+        if ($response->isNotModified($request)) {
+            return $response;
+        }
+
+        return $response->setData(['generatedAt' => $now->getTimestamp()] + $payload);
     }
 }

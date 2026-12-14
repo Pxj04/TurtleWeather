@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Admin\ListQuery;
 use App\Admin\Page;
 use App\Entity\City;
+use App\Enum\Country;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -60,6 +61,23 @@ class CityRepository extends ServiceEntityRepository
             ->where("c.region <> ''")
             ->orderBy('c.region')
             ->getQuery()->getScalarResult(), 'region');
+    }
+
+    /** Regiony pogrupowane po kraju, np. ['PL' => ['Mazovia', …], …] — do wyboru regionu ostrzeżenia. @return array<string, list<string>> */
+    public function regionsByCountry(): array
+    {
+        $rows = $this->createQueryBuilder('c')
+            ->select('DISTINCT c.country, c.region')
+            ->where("c.region <> ''")
+            ->orderBy('c.country')->addOrderBy('c.region')
+            ->getQuery()->getArrayResult();
+
+        $out = [];
+        foreach ($rows as $r) {
+            $out[$r['country'] instanceof Country ? $r['country']->value : (string) $r['country']][] = $r['region'];
+        }
+
+        return $out;
     }
 
     /** @return list<City> */
