@@ -80,7 +80,7 @@ final class CityController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->audit->log('city.update', 'city', $city->getId(), $this->label($city));
+            $this->audit->log('city.update', 'city', $city->getId(), $this->label($city), $city);
             $this->em->flush();
             $this->addFlash('success', 'admin.cities.flash.updated');
 

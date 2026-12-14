@@ -1,5 +1,6 @@
 {% extends 'admin/_layout.html.twig' %}
 {% import 'admin/_list.html.twig' as ui %}
+{% import _self as h %}
 
 {% block title %}{{ 'admin.history.title'|trans }} · {{ parent() }}{% endblock %}
 
@@ -15,10 +16,17 @@
             <svg class="toolbar__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
             <input class="toolbar__input" id="history-q" type="search" name="q" value="{{ list.search }}" placeholder="{{ 'admin.history.search'|trans }}">
         </div>
+        <label class="visually-hidden" for="history-type">{{ 'admin.history.col.subject'|trans }}</label>
+        <select class="toolbar__select" id="history-type" name="type">
+            <option value="">{{ 'admin.history.all_types'|trans }}</option>
+            {% for t in types %}
+                <option value="{{ t }}" {{ list.filter('type') == t ? 'selected' }}>{{ ('audit.subject.' ~ t)|trans }}</option>
+            {% endfor %}
+        </select>
         <input type="hidden" name="sort" value="{{ list.sort }}">
         <input type="hidden" name="dir" value="{{ list.direction }}">
         <button class="btn" type="submit">{{ 'admin.list.filter'|trans }}</button>
-        {% if list.search %}
+        {% if list.search or list.filters is not empty %}
             <a class="toolbar__reset" href="{{ path('admin_history') }}">{{ 'admin.list.reset'|trans }}</a>
         {% endif %}
     </form>
@@ -48,6 +56,17 @@
                                 </td>
                                 <td data-label="{{ 'admin.history.col.subject'|trans }}">
                                     {{ ('audit.subject.' ~ e.subjectType)|trans }}: {{ e.subjectLabel }}
+                                    {# Co dokładnie zmieniono przy edycji (WF-39) #}
+                                    {% if e.changes %}
+                                        <ul class="changes">
+                                            {% for field, v in e.changes %}
+                                                <li>
+                                                    <span class="changes__field">{{ ('audit.field.' ~ field)|trans }}:</span>
+                                                    <del>{{ h.value(v[0]) }}</del> → <ins>{{ h.value(v[1]) }}</ins>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% endif %}
                                 </td>
                             </tr>
                         {% endfor %}
@@ -58,3 +77,14 @@
         {{ ui.pagination(page, list, 'admin_history') }}
     </section>
 {% endblock %}
+
+{# Wartość z historii: puste → „—”, tak/nie, daty z UTC na czas polski. #}
+{% macro value(v) %}
+    {%- if v is same as(null) or v is same as('') -%}—
+    {%- elseif v is same as(true) -%}{{ 'admin.history.yes'|trans }}
+    {%- elseif v is same as(false) -%}{{ 'admin.history.no'|trans }}
+    {%- elseif v is iterable -%}{{ v|join(', ') }}
+    {%- elseif v matches '/^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}$/' -%}{{ (v ~ ' UTC')|date('d.m.Y H:i', 'Europe/Warsaw') }}
+    {%- else -%}{{ v }}
+    {%- endif -%}
+{% endmacro %}

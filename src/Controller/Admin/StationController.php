@@ -80,7 +80,7 @@ final class StationController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->audit->log('station.update', 'station', $station->getId(), $this->label($station));
+            $this->audit->log('station.update', 'station', $station->getId(), $this->label($station), $station);
             $this->em->flush();
             $this->addFlash('success', 'admin.stations.flash.updated');
 

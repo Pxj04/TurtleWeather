@@ -105,7 +105,7 @@ final class ForecastController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid() && $this->isFreeSlot($form, $data, $forecast)) {
             $data->applyTo($forecast);
-            $this->audit->log('forecast.update', 'forecast', $forecast->getId(), $this->label($forecast));
+            $this->audit->log('forecast.update', 'forecast', $forecast->getId(), $this->label($forecast), $forecast);
             $this->em->flush();
 
             $this->addFlash('success', 'admin.forecasts.flash.updated');

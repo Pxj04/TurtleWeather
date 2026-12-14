@@ -19,16 +19,19 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 final class AuditLogController extends AbstractController
 {
+    private const TYPES = ['user', 'forecast', 'city', 'station', 'warning'];
+
     #[Route('', name: 'admin_history', methods: ['GET'])]
     public function index(Request $request, AuditLogRepository $log): Response
     {
         $list = ListQuery::fromRequest($request, AuditLogRepository::SORTABLE, 'desc', [
-            'type' => ['user', 'forecast', 'city', 'station', 'warning'],
+            'type' => self::TYPES,
         ]);
 
         return $this->render('admin/history/index.html.twig', [
             'list' => $list,
             'page' => $log->findPage($list),
+            'types' => self::TYPES,
         ]);
     }
 }

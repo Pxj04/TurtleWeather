@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Repository\AuditLogRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
@@ -45,7 +46,11 @@ class AuditLog
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
-    public function __construct(?User $actor, string $action, string $subjectType, ?int $subjectId, string $subjectLabel)
+    /** Zmienione pola przy edycji: ['pole' => [stara, nowa]] (WF-39 „co zmienił”). @var array<string, array{0: mixed, 1: mixed}>|null */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $changes = null;
+
+    public function __construct(?User $actor, string $action, string $subjectType, ?int $subjectId, string $subjectLabel, ?array $changes = null)
     {
         $this->actor = $actor;
         $this->actorLabel = mb_substr($actor !== null ? \sprintf('%s <%s>', $actor->getName(), $actor->getEmail()) : 'system', 0, 255);
@@ -54,6 +59,7 @@ class AuditLog
         $this->subjectId = $subjectId;
         $this->subjectLabel = mb_substr($subjectLabel, 0, 255);
         $this->createdAt = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        $this->changes = $changes ?: null;
     }
 
     public function getId(): ?int
@@ -94,5 +100,11 @@ class AuditLog
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    /** @return array<string, array{0: mixed, 1: mixed}>|null */
+    public function getChanges(): ?array
+    {
+        return $this->changes;
     }
 }

@@ -521,6 +521,9 @@ admin:
         title: Historia zmian
         lead: Kto, kiedy i co zmienił w panelu administratora.
         search: Szukaj po osobie lub obiekcie…
+        all_types: Wszystko
+        "yes": tak
+        "no": nie
         empty: Brak zapisanych zmian.
         col:
             when: Kiedy
@@ -551,6 +554,36 @@ audit:
         warning.create: Dodanie ostrzeżenia
         warning.update: Edycja ostrzeżenia
         warning.delete: Usunięcie ostrzeżenia
+    field:
+        namePl: nazwa (PL)
+        nameEn: nazwa (EN)
+        name: nazwa
+        code: kod
+        country: kraj
+        region: region
+        latitude: szerokość
+        longitude: długość
+        population: mieszkańcy
+        active: aktywna
+        type: typ
+        level: stopień
+        startsAt: od
+        endsAt: do
+        titlePl: tytuł (PL)
+        titleEn: tytuł (EN)
+        descriptionPl: opis (PL)
+        descriptionEn: opis (EN)
+        station: stacja
+        forecastAt: godzina
+        condition: stan nieba
+        temperature: temperatura
+        feelsLike: odczuwalna
+        windSpeed: wiatr
+        precipitation: opady
+        humidity: wilgotność
+        pressure: ciśnienie
+        isLocked: blokada
+        source: źródło
     subject:
         user: Użytkownik
         forecast: Prognoza

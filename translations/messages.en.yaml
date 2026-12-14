@@ -521,6 +521,9 @@ admin:
         title: Change history
         lead: Who changed what and when in the admin panel.
         search: Search by person or item…
+        all_types: Everything
+        "yes": "yes"
+        "no": "no"
         empty: No changes recorded yet.
         col:
             when: When
@@ -551,6 +554,36 @@ audit:
         warning.create: Warning added
         warning.update: Warning edited
         warning.delete: Warning deleted
+    field:
+        namePl: name (PL)
+        nameEn: name (EN)
+        name: name
+        code: code
+        country: country
+        region: region
+        latitude: latitude
+        longitude: longitude
+        population: population
+        active: active
+        type: type
+        level: level
+        startsAt: from
+        endsAt: until
+        titlePl: title (PL)
+        titleEn: title (EN)
+        descriptionPl: description (PL)
+        descriptionEn: description (EN)
+        station: station
+        forecastAt: time
+        condition: sky
+        temperature: temperature
+        feelsLike: feels like
+        windSpeed: wind
+        precipitation: precipitation
+        humidity: humidity
+        pressure: pressure
+        isLocked: locked
+        source: source
     subject:
         user: User
         forecast: Forecast

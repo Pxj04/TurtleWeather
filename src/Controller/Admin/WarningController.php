@@ -85,7 +85,7 @@ final class WarningController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->audit->log('warning.update', 'warning', $warning->getId(), $this->label($warning));
+            $this->audit->log('warning.update', 'warning', $warning->getId(), $this->label($warning), $warning);
             $this->em->flush();
             $this->addFlash('success', 'admin.warnings.flash.updated');
 
