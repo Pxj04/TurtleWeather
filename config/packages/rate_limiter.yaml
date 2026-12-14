@@ -1,0 +1,10 @@
+framework:
+    rate_limiter:
+        api_guest:
+            policy: fixed_window
+            limit: !php/const App\Service\ApiKeyService::RATE_LIMIT_ANON
+            interval: '1 hour'
+        api_user:
+            policy: fixed_window
+            limit: !php/const App\Service\ApiKeyService::RATE_LIMIT_KEY
+            interval: '1 hour'

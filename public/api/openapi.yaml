@@ -1,0 +1,165 @@
+openapi: 3.0.3
+info:
+  title: TurtleWeather API
+  version: 1.0.0
+  description: |
+    Bez klucza obowiązuje limit 60 zapytań na godzinę z jednego IP.
+    Klucz z ustawień konta w nagłówku X-API-Key daje 1000 zapytań na godzinę.
+    Odpowiedź zawiera X-RateLimit-Limit i X-RateLimit-Remaining.
+    Błędny klucz zwraca 401, a przekroczenie limitu 429 z nagłówkiem Retry-After (sekundy).
+    Temperatury podajemy w °C, wiatr w km/h, opady w mm, ciśnienie w hPa i wilgotność w %.
+security:
+  - {}
+  - ApiKey: []
+paths:
+  /api/cities:
+    get:
+      summary: Lista miejscowości
+      responses:
+        '200':
+          description: Miejscowości z nazwami polskimi i angielskimi
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/City'}}
+  /api/cities/{id}/forecast:
+    get:
+      summary: Prognoza dla miejscowości w czasie lokalnym
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer, minimum: 1}
+        - name: interval
+          in: query
+          schema: {type: string, enum: ['3h', daily], default: '3h'}
+      responses:
+        '200':
+          description: Gdy brakuje danych, lista prognoz jest pusta.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  city: {$ref: '#/components/schemas/City'}
+                  interval: {type: string, enum: ['3h', daily]}
+                  forecast:
+                    type: array
+                    items:
+                      oneOf:
+                        - {$ref: '#/components/schemas/Step'}
+                        - {$ref: '#/components/schemas/Day'}
+        '400': {description: Nieprawidłowy interwał}
+        '404': {description: Nie znaleziono miejscowości}
+  /api/stations:
+    get:
+      summary: Aktywne stacje pomiarowe
+      responses:
+        '200':
+          description: Lista stacji
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: {type: integer}
+                    code: {type: string}
+                    name: {type: string}
+                    country: {type: string}
+                    region: {type: string}
+                    lat: {type: number}
+                    lng: {type: number}
+  /api/warnings:
+    get:
+      summary: Aktywne ostrzeżenia od najwyższego stopnia
+      responses:
+        '200':
+          description: Brak regionu oznacza ostrzeżenie dla całego kraju.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: {type: integer}
+                    type: {type: string}
+                    level: {type: integer, minimum: 1, maximum: 3}
+                    country: {type: string}
+                    region: {type: string, nullable: true}
+                    startsAt: {type: string, format: date-time}
+                    endsAt: {type: string, format: date-time}
+                    titlePl: {type: string}
+                    titleEn: {type: string}
+                    descriptionPl: {type: string}
+                    descriptionEn: {type: string}
+  /api/ranking:
+    get:
+      summary: Do 10 miejscowości z najlepszą pogodą
+      parameters:
+        - name: country
+          in: query
+          schema: {type: string, enum: [PL, CZ, GR], default: PL}
+        - name: metric
+          in: query
+          description: Najcieplej (warm), najwięcej słońca (sun) lub najsłabszy wiatr (wind).
+          schema: {type: string, enum: [warm, sun, wind], default: warm}
+        - name: day
+          in: query
+          description: Liczba dni od dzisiaj
+          schema: {type: integer, minimum: 0, maximum: 4, default: 0}
+      responses:
+        '200':
+          description: Ranking dla wybranego kraju i dnia
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    city: {$ref: '#/components/schemas/City'}
+                    maxTemp: {type: number}
+                    avgWind: {type: number}
+                    sunHours: {type: integer}
+                    condition: {type: string}
+        '400': {description: 'Nieprawidłowy kraj, kryterium lub dzień'}
+components:
+  securitySchemes:
+    ApiKey: {type: apiKey, in: header, name: X-API-Key}
+  schemas:
+    City:
+      type: object
+      properties:
+        id: {type: integer}
+        namePl: {type: string}
+        nameEn: {type: string}
+        country: {type: string}
+        region: {type: string}
+        lat: {type: number}
+        lng: {type: number}
+        population: {type: integer}
+    Step:
+      type: object
+      required: [at]
+      properties:
+        at: {type: string, format: date-time}
+        temperature: {type: number}
+        feelsLike: {type: number}
+        humidity: {type: integer}
+        pressure: {type: integer}
+        windSpeed: {type: number}
+        precipitation: {type: number}
+        condition: {type: string}
+        sources: {type: array, items: {type: string, enum: [api, generated, manual]}}
+    Day:
+      type: object
+      required: [date]
+      properties:
+        date: {type: string, format: date}
+        min: {type: number}
+        max: {type: number}
+        precipitation: {type: number}
+        windMax: {type: number}
+        condition: {type: string}
