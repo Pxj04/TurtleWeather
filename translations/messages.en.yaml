@@ -170,6 +170,14 @@ account:
         temp: Temperature
         wind: Wind
         locale: Language
+        turtle_name: Turtle name
+        shell: Shell color
+        green: Green
+        blue: Blue
+        yellow: Yellow
+        orange: Orange
+        red: Red
+        purple: Purple
         save: Save
     nav:
         profile: Profile

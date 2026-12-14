@@ -170,6 +170,14 @@ account:
         temp: Temperatura
         wind: Wiatr
         locale: Język
+        turtle_name: Imię żółwia
+        shell: Kolor skorupy
+        green: Zielony
+        blue: Niebieski
+        yellow: Żółty
+        orange: Pomarańczowy
+        red: Czerwony
+        purple: Fioletowy
         save: Zapisz
     nav:
         profile: Profil

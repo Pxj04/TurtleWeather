@@ -907,6 +907,7 @@ body:has(.sf-toolbar:not(.sf-toolbar-closed) .sf-toolbarreset) { --dev-bar: 36px
 
 /* Porada żółwia (WF-17) — dymek pod żółwiem, ogonek wskazuje na niego */
 .hero .tip {
+    overflow-wrap: anywhere;
     position: relative; margin: 10px 0 4px auto; max-width: 78%;
     padding: 7px 12px; border-radius: 14px;
     background: rgb(255 255 255 / 92%); color: var(--ocean-4);
@@ -1172,6 +1173,17 @@ button.login { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
 .pref__opt input:checked + span { background: var(--yellow); color: var(--ocean-4); }
 .pref__opt input:focus-visible + span { outline: 2px solid var(--yellow); outline-offset: 2px; }
 .pref__save { align-self: flex-end; margin-top: 4px; }
+[data-shell="green"] { --shell-color: #23896c; }
+[data-shell="blue"] { --shell-color: #3281ce; }
+[data-shell="yellow"] { --shell-color: #f7c431; }
+[data-shell="orange"] { --shell-color: #f17e28; }
+[data-shell="red"] { --shell-color: #db4145; }
+[data-shell="purple"] { --shell-color: #9053ba; }
+.shell-colors { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 6px; }
+.shell-colors label { display: flex; align-items: center; gap: 8px; padding: 6px; cursor: pointer; font-size: 14px; }
+.shell-colors input { appearance: none; margin: 0; width: 24px; height: 24px; border-radius: 50%; border: 1px solid #fff9; background: var(--shell-color); cursor: pointer; }
+.shell-colors input:checked { box-shadow: 0 0 0 2px var(--ocean-4), 0 0 0 4px white; }
+.shell-colors input:focus-visible { outline: 2px solid var(--yellow); outline-offset: 5px; }
 .settings--compact { max-width: 440px; }
 .settings--compact .settings__form { flex-basis: 100%; }
 /* Ustawienia: karta zaczyna się na wysokości menu (pod nazwą użytkownika) */
