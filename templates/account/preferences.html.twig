@@ -10,6 +10,7 @@
     <h1 class="settings__title">{{ 'account.nav.prefs'|trans }}</h1>
     <div class="settings__body">
         {{ form_start(form, {attr: {class: 'auth__form settings__form', novalidate: 'novalidate'}}) }}
+            {{ form_errors(form) }}
             {% for field in [form.tempUnit, form.windUnit, form.locale] %}
                 <div class="pref" role="radiogroup" aria-labelledby="{{ field.vars.id }}_label">
                     <span class="pref__label" id="{{ field.vars.id }}_label">{{ field.vars.label|trans }}</span>
@@ -20,6 +21,19 @@
                     </div>
                 </div>
             {% endfor %}
+            {{ form_row(form.turtleName) }}
+            <div class="field" role="radiogroup" aria-labelledby="shell-label">
+                <span class="field__label" id="shell-label">{{ form.turtleColor.vars.label|trans }}</span>
+                <div class="shell-colors">
+                    {% for opt in form.turtleColor %}
+                        <label data-shell="{{ opt.vars.value }}">
+                            {{ form_widget(opt) }}
+                            <span>{{ opt.vars.label|trans }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                {{ form_errors(form.turtleColor) }}
+            </div>
             <button type="submit" class="btn pref__save">{{ 'account.prefs.save'|trans }}</button>
         {{ form_end(form) }}
     </div>

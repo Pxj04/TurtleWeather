@@ -30,12 +30,17 @@
                             <div class="now__cond">{{ current.condition.translationKey|trans }}</div>
                             <div class="now__feels">{{ 'city.feels_like'|trans }} {{ current.feelsLike|temp }}°</div>
                         </div>
-                        <div class="now__turtle">
+                        <div class="now__turtle"{% if app.user %} data-shell="{{ app.user.turtleColor }}"{% endif %}>
                             {% include "components/turtle/_mascot.html.twig" with {condition: cond, temp: current.temperature, night: night, size: 150} only %}
                         </div>
                     </div>
                     {# Porada żółwia (WF-17) — dymek pod żółwiem #}
-                    {% if tip %}<p class="tip">{{ tip|trans }}</p>{% endif %}
+                    {% if tip %}
+                        <p class="tip">
+                            {% if app.user and app.user.turtleName %}<strong>{{ app.user.turtleName }}</strong><br>{% endif %}
+                            {{ tip|trans }}
+                        </p>
+                    {% endif %}
                 {% endif %}
             </div>
         </section>
