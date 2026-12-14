@@ -12,7 +12,7 @@
         </p>
 
         {% if newKey %}
-            <div class="apikey__once" role="status"
+            <div class="apikey__once" role="status" data-turbo-temporary
                  data-controller="copy"
                  data-copy-text-value="{{ newKey }}"
                  data-copy-done-value="{{ 'account.api_key.copied'|trans }}">

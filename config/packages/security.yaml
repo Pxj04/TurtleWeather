@@ -37,6 +37,7 @@ security:
             logout:
                 path: app_logout
                 target: app_home
+                enable_csrf: true
 
             # Po kilku nieudanych próbach logowania kolejne są na chwilę blokowane (WNF-09).
             login_throttling:

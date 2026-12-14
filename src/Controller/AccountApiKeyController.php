@@ -21,11 +21,14 @@ final class AccountApiKeyController extends AbstractController
     {
         $once = $request->getSession()->getFlashBag()->get('api_key_once');
 
-        return $this->render('account/api_key.html.twig', [
+        $response = $this->render('account/api_key.html.twig', [
             'newKey' => $once[0] ?? null,
             'limitAnon' => ApiKeyService::RATE_LIMIT_ANON,
             'limitKey' => ApiKeyService::RATE_LIMIT_KEY,
         ]);
+        $response->headers->addCacheControlDirective('no-store');
+
+        return $response;
     }
 
     #[Route('/generate', name: 'app_account_api_key_generate', methods: ['POST'])]
