@@ -244,6 +244,17 @@ admin:
         users: Users
         forecasts: Forecasts
         history: Change history
+        reports: Reports
+    reports:
+        csv: Download forecasts CSV
+        missing: without a current forecast
+        stations: Stations without forecasts
+        imports: Recent OpenWeatherMap imports
+        ok: Successful
+        partial: Partial
+        failed: Failed
+        count: "Forecasts fetched: %count%"
+        empty: No imports yet.
     error:
         csrf: Your session expired — please try again.
     list:

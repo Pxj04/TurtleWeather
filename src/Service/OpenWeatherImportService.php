@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Entity\Forecast;
+use App\Entity\ImportRun;
 use App\Entity\Station;
 use App\Enum\ForecastSource;
 use App\Enum\WeatherCondition;
@@ -46,6 +47,7 @@ final class OpenWeatherImportService
             throw new \RuntimeException('Brak klucza OWM_API_KEY. Ustaw go w pliku .env.local.');
         }
 
+        $startedAt = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
         $stations ??= $this->stationRepository->findAllActive();
 
         $summary = [
@@ -78,6 +80,14 @@ final class OpenWeatherImportService
                 break;
             }
         }
+
+        $this->em->persist(new ImportRun(
+            $startedAt,
+            $summary['stationsOk'],
+            $summary['stationsFailed'],
+            $summary['created'] + $summary['updated'] + $summary['skippedLocked'],
+        ));
+        $this->em->flush();
 
         return $summary;
     }
